@@ -16,6 +16,10 @@
   --borde: rgba(255, 255, 255, 0.08);
   --humo: #8b8b8a;
   --hueso: #f7f5f2;
+  /* Paneles de «cristal» que flotan sobre el plano (chips, ficha, recorrido).
+     Por defecto oscuros; la consola de operador (.mesa) los vuelve claros. */
+  --vidrio: rgba(28, 28, 33, 0.9);
+  --vidrio-2: rgba(16, 16, 20, 0.94);
   /* Bloqueos e información neutral (verificación pendiente, sin cuota): un
      azul apagado a propósito, para que no lea como error del usuario. */
   --info: #8fa6b8;
@@ -578,7 +582,7 @@ body {
   display: flex;
   gap: 2px;
   padding: 3px;
-  background: rgba(28, 28, 33, 0.92);
+  background: var(--vidrio);
   border: 1px solid var(--borde);
   border-radius: 11px;
 }
@@ -1243,7 +1247,9 @@ button.secundario {
 
 button.principal {
   background: var(--ambar);
-  color: var(--tinta);
+  /* Texto SIEMPRE oscuro sobre el ámbar (antes era var(--tinta), que valía en
+     oscuro pero se aclaraba en la consola clara y perdía contraste). */
+  color: #16202B;
 }
 
 button.principal:disabled {
@@ -2906,10 +2912,28 @@ button.importe.elegido-importe {
  * línea de esto.
  */
 .mesa {
+  /* Fase 1 (12/12): la consola de operador pasa a tema CLARO —superficies
+     blancas, texto navy, acento ámbar— inspirado en un centro de mando. Se
+     consigue redefiniendo los tokens SOLO aquí, así que el resto de la app
+     (pasajero, conductor, operador en móvil) sigue oscuro. El plano se pinta
+     oscuro por encima de su contenedor, así que queda «mapa oscuro + chrome
+     claro», coherente y sin tocar el componente del mapa. */
+  --carbon: #ECEAE4;
+  /* --tinta se queda oscuro a propósito: solo se usa como fondo DETRÁS del
+     plano (oscuro, correcto) y como tinta de texto sobre el ámbar (que debe
+     seguir oscuro). Volcarlo a claro rompería ambos. */
+  --tarjeta: #FFFFFF;
+  --borde: rgba(22, 32, 43, 0.12);
+  --humo: #5B6472;
+  --hueso: #16202B;
+  --vidrio: rgba(255, 255, 255, 0.92);
+  --vidrio-2: rgba(255, 255, 255, 0.97);
+
   display: grid;
   grid-template-columns: 76px minmax(0, 1fr);
   height: 100dvh;
   background: var(--carbon);
+  color: var(--hueso);
 }
 
 /* El raíl: seis sitios a los que ir, en vertical y con dibujo. Fino porque no
@@ -2947,8 +2971,8 @@ button.importe.elegido-importe {
 }
 
 .mesa-rail-activo {
-  background: var(--tinta) !important;
-  color: var(--ambar-claro) !important;
+  background: var(--ambar) !important;
+  color: #16202B !important;
 }
 
 /* El contador de «Por hacer», pegado al icono. Es EL número del panel: si hay
@@ -2989,7 +3013,8 @@ button.importe.elegido-importe {
   inset: auto 360px 14px 0;
   margin: 0;
   text-align: center;
-  color: var(--humo);
+  /* Va DIRECTO sobre el plano oscuro, no sobre una tarjeta clara: texto claro. */
+  color: rgba(255, 255, 255, 0.78);
   font-size: 0.86rem;
   pointer-events: none;
 }
@@ -3019,7 +3044,7 @@ button.importe.elegido-importe {
   border: 1px solid var(--borde);
   border-radius: 11px;
   /* Traslúcido sobre el plano: se lee la cifra y se sigue viendo la calle. */
-  background: rgba(28, 28, 33, 0.88);
+  background: var(--vidrio);
   color: var(--humo);
   font-family: inherit;
   cursor: pointer;
@@ -3078,7 +3103,7 @@ button.importe.elegido-importe {
   padding: 8px 10px;
   border: 1px solid var(--borde);
   border-radius: 10px;
-  background: rgba(16, 16, 20, 0.78);
+  background: var(--vidrio);
 }
 .recorrido-controles-tit {
   font-size: 0.66rem;
@@ -3119,7 +3144,7 @@ button.importe.elegido-importe {
 .mesa-buscar-taxi input {
   width: 100%;
   box-sizing: border-box;
-  background: rgba(16, 16, 20, 0.9);
+  background: var(--vidrio);
 }
 
 .mesa-buscar-resultados {
@@ -3132,7 +3157,7 @@ button.importe.elegido-importe {
   padding: 4px;
   border: 1px solid var(--borde);
   border-radius: 10px;
-  background: rgba(16, 16, 20, 0.92);
+  background: var(--vidrio);
 }
 
 .mesa-buscar-fila {
@@ -3231,7 +3256,7 @@ button.importe.elegido-importe {
   padding: 11px;
   border: 1px solid var(--borde);
   border-radius: 10px;
-  background: rgba(16, 16, 20, 0.95);
+  background: var(--vidrio-2);
 }
 .recorrido-rango label {
   display: flex;
@@ -3242,7 +3267,7 @@ button.importe.elegido-importe {
 }
 .recorrido-rango input,
 .recorrido-rango select {
-  background: rgba(28, 28, 33, 0.92);
+  background: var(--vidrio);
   color: var(--hueso);
   border: 1px solid var(--borde);
   border-radius: 7px;
@@ -3277,7 +3302,7 @@ button.importe.elegido-importe {
   padding: 6px 8px 6px 10px;
   border: 1px solid var(--ambar);
   border-radius: 10px;
-  background: rgba(16, 16, 20, 0.96);
+  background: var(--vidrio-2);
   color: var(--hueso);
   box-shadow: 0 3px 12px rgba(0, 0, 0, 0.5);
   font-family: system-ui, -apple-system, sans-serif;
@@ -3306,7 +3331,7 @@ button.importe.elegido-importe {
   padding: 8px 11px;
   border: 1px solid var(--ambar);
   border-radius: 10px;
-  background: rgba(16, 16, 20, 0.95);
+  background: var(--vidrio-2);
   color: var(--hueso);
 }
 .recorrido-punto b { font-size: 0.9rem; }
@@ -3327,7 +3352,7 @@ button.importe.elegido-importe {
   padding: 8px 12px;
   border: 1px solid var(--borde);
   border-radius: 10px;
-  background: rgba(16, 16, 20, 0.78);
+  background: var(--vidrio);
 }
 
 .recorrido-celda b {
@@ -3355,7 +3380,7 @@ button.importe.elegido-importe {
   padding: 6px 10px;
   border: 1px solid var(--borde);
   border-radius: 10px;
-  background: rgba(16, 16, 20, 0.78);
+  background: var(--vidrio);
   font-size: 0.72rem;
   color: var(--humo);
 }
@@ -3376,7 +3401,7 @@ button.importe.elegido-importe {
   max-width: 300px;
   border: 1px solid var(--borde);
   border-radius: 12px;
-  background: rgba(14, 14, 18, 0.9);
+  background: var(--vidrio-2);
   overflow: hidden;
 }
 /* Centrada: flota en medio de la pantalla, más grande y por encima de todo,
@@ -3392,7 +3417,7 @@ button.importe.elegido-importe {
   max-height: 88dvh;
   overflow-y: auto;
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6);
-  background: rgba(16, 16, 20, 0.98);
+  background: var(--vidrio-2);
 }
 /* Centrada se lee a distancia: todo un punto más grande que acoplada. */
 .centrada .recorrido-ficha-barra { padding: 11px 12px 11px 16px; }
@@ -3559,7 +3584,7 @@ button.importe.elegido-importe {
   bottom: 0;
   width: 352px;
   padding: 54px 14px 14px;
-  background: rgba(28, 28, 33, 0.94);
+  background: var(--vidrio);
   border-left: 1px solid var(--borde);
   overflow-y: auto;
   display: flex;
@@ -3966,7 +3991,7 @@ button.importe.elegido-importe {
   max-height: 55%;
   overflow-y: auto;
   z-index: 13;
-  background: rgba(28, 28, 33, 0.95);
+  background: var(--vidrio-2);
   border: 1px solid var(--borde);
   border-radius: 13px;
   padding: 13px 15px;
