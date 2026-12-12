@@ -4560,6 +4560,9 @@ export default function PanelOperador({ modo = 'operador', alVolver }: {
   // de alguien que no los va a ver.
   const enOrdenador = useEsOrdenador();
   const enConsola = enOrdenador && !esAgente;
+  // ≥1200px: cabe la columna fija «Necesita de ti» (Fase 2) sin aplastar el
+  // mapa. Por debajo, la bandeja se consulta por el raíl/hoja, como antes.
+  const columnaMando = useAnchoMin(ANCHO_COLUMNA_MANDO) && enConsola;
   // LA HOJA (06/10): lo que se consulta —Gente, Registros, Sitios, Ajustes—
   // se abre encima del mapa y se cierra con Esc, que te devuelve al despacho.
   // Cerrada, la consola ES el mapa con lo vivo alrededor: una sola
@@ -5247,7 +5250,7 @@ export default function PanelOperador({ modo = 'operador', alVolver }: {
       : SECCIONES.find(([id]) => id === seccion)?.[1] ?? '';
     return (
       <PermisosOperador.Provider value={valorPermisos}>
-      <main className="mesa">
+      <main className={columnaMando ? 'mesa con-columna' : 'mesa'}>
         <nav className="mesa-rail">
           <button
             type="button"
@@ -5258,7 +5261,9 @@ export default function PanelOperador({ modo = 'operador', alVolver }: {
           </button>
           {/* Central no está en el raíl: su botón es «Nueva solicitud», en el
               dique, que es donde están los ojos cuando suena el teléfono. */}
-          {visibles.filter(([id]) => id !== 'central').map(([id, etiqueta]) => (
+          {/* «Central» va en el dique. «Por hacer» solo se quita del raíl
+              cuando está la columna fija de la izquierda; si no, sigue aquí. */}
+          {visibles.filter(([id]) => id !== 'central' && !(columnaMando && id === 'porhacer')).map(([id, etiqueta]) => (
             <button
               key={id} type="button"
               className={hojaAbierta && id === seccion ? 'mesa-rail-activo' : undefined}
@@ -5274,6 +5279,40 @@ export default function PanelOperador({ modo = 'operador', alVolver }: {
             </button>
           ))}
         </nav>
+
+        {/* Fase 2 (12/12): «Necesita de ti» como columna FIJA a la izquierda,
+            inspirado en el centro de mando. La bandeja de pendientes deja de
+            estar escondida en una hoja y está siempre a la vista. En pantallas
+            estrechas no se renderiza y se sigue consultando por la hoja. */}
+        {columnaMando && (
+        <aside className="mesa-izq">
+          <div className="mesa-izq-cab">
+            <h2>Necesita de ti</h2>
+            {porHacer > 0 && <span className="mesa-izq-badge">{porHacer > 99 ? '+99' : porHacer}</span>}
+          </div>
+          <div className="mesa-izq-cuerpo">
+            <Bandeja
+              incidencias={incidencias}
+              recargas={recargas}
+              altas={altas}
+              ocupadoId={ocupadoId}
+              alResolver={resolverIncidencia}
+              alConfirmarPago={confirmarPago}
+              alRechazarPago={rechazarPago}
+              alAbrirAlta={(id) => {
+                setEnGente('conductores');
+                setFichaConductor(id);
+                setSeccion('gente');
+                setHojaAbierta(true);
+              }}
+            />
+            {porHacer === 0 && (
+              <p className="mesa-izq-vacio">Todo al día. Nada pendiente de decidir.</p>
+            )}
+          </div>
+        </aside>
+        )}
+
         <div className={dockPlegado ? 'mesa-escena mesa-escena-ancha' : 'mesa-escena'}>
           <div className="mesa-mapa">
             {/* Sin referencias: en una pantalla con treinta taxis, los cientos
@@ -5678,7 +5717,10 @@ export default function PanelOperador({ modo = 'operador', alVolver }: {
             {porHacer > 0 && (
               <button
                 type="button" className="mesa-chip mesa-chip-aviso"
-                onClick={() => abrirHoja('porhacer')}
+                onClick={() => {
+                  if (columnaMando) { setHojaAbierta(false); setFichaConductor(null); }
+                  else abrirHoja('porhacer');
+                }}
               >
                 <b>{porHacer}</b><small>por hacer</small>
               </button>
@@ -5863,6 +5905,10 @@ export default function PanelOperador({ modo = 'operador', alVolver }: {
 // por debajo de 1100; 840 cubre un portátil a media pantalla y deja la vista de
 // teléfono para tabletas y móviles de verdad.
 const ANCHO_CONSOLA = 840;
+// A partir de aquí cabe la columna fija «Necesita de ti» sin aplastar el mapa
+// (Fase 2). Por debajo, la consola sigue en dos columnas y la bandeja se
+// consulta por el raíl/hoja.
+const ANCHO_COLUMNA_MANDO = 1200;
 
 // Los pictogramas del raíl. Emoji del sistema y no SVG a propósito: esto es
 // una herramienta interna de escritorio, y seis dibujos que ya vienen con el
@@ -5875,18 +5921,22 @@ const ICONO: Record<string, string> = {
   ajustes: '⚙️',
 };
 
-function useEsOrdenador(): boolean {
+function useAnchoMin(px: number): boolean {
   const [ancha, setAncha] = useState(
     () => typeof window !== 'undefined'
-      && window.matchMedia(`(min-width: ${ANCHO_CONSOLA}px)`).matches,
+      && window.matchMedia(`(min-width: ${px}px)`).matches,
   );
   useEffect(() => {
-    const consulta = window.matchMedia(`(min-width: ${ANCHO_CONSOLA}px)`);
+    const consulta = window.matchMedia(`(min-width: ${px}px)`);
     const alCambiar = () => setAncha(consulta.matches);
     consulta.addEventListener('change', alCambiar);
     return () => consulta.removeEventListener('change', alCambiar);
-  }, []);
+  }, [px]);
   return ancha;
+}
+
+function useEsOrdenador(): boolean {
+  return useAnchoMin(ANCHO_CONSOLA);
 }
 
 // Cuánto lleva esperando, dicho corto. Los segundos importan aquí: la
