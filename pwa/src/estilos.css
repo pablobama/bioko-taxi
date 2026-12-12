@@ -2941,6 +2941,9 @@ button.importe.elegido-importe {
 .mesa.con-columna {
   grid-template-columns: 76px minmax(300px, 360px) minmax(0, 1fr);
 }
+/* Fase 2B: con la columna, los KPIs van ABAJO del mapa (como en un centro de
+   mando) en vez de arriba. El dique de «lo vivo» ya hace de panel derecho. */
+.con-columna .mesa-chips { top: auto; bottom: 14px; }
 
 /* Columna izquierda fija: la bandeja de pendientes, siempre a la vista. */
 .mesa-izq {
