@@ -67,8 +67,52 @@ export interface Trazados {
   porClase: Record<number, string>;
   mar: string;
   costa: string;
+  // La TIERRA como silueta cerrada: las medias-costas de las bandas de agua
+  // cosidas en lazos (la isla de Bioko + islotes; las lagunas quedan como
+  // huecos con relleno evenodd). Permite pintar mar entero azul + tierra
+  // encima, en vez de bandas sueltas. Vacío si no se pudo coser.
+  isla: string;
   // El contorno del distrito, cerrado. Vacío si el fichero no lo trae.
   limite: string;
+}
+
+// Cose polilíneas sueltas (medias-costas) en lazos cerrados uniéndolas por sus
+// extremos coincidentes. Devuelve un path con cada lazo como subtrazo cerrado.
+function coserLazos(segmentos: Punto2D[][]): string {
+  const segs = segmentos.filter((s) => s.length >= 2);
+  if (segs.length === 0) return '';
+  let minx = Infinity, miny = Infinity, maxx = -Infinity, maxy = -Infinity;
+  for (const s of segs) for (const p of s) {
+    if (p[0] < minx) minx = p[0]; if (p[0] > maxx) maxx = p[0];
+    if (p[1] < miny) miny = p[1]; if (p[1] > maxy) maxy = p[1];
+  }
+  const eps = Math.hypot(maxx - minx, maxy - miny) * 1e-4 || 1e-3;
+  const clave = (p: Punto2D) => `${Math.round(p[0] / eps)},${Math.round(p[1] / eps)}`;
+  const porExtremo = new Map<string, Array<{ i: number }>>();
+  segs.forEach((s, i) => {
+    for (const e of [s[0], s[s.length - 1]]) {
+      const k = clave(e);
+      (porExtremo.get(k) ?? porExtremo.set(k, []).get(k)!).push({ i });
+    }
+  });
+  const usado = new Array(segs.length).fill(false);
+  const lazos: string[] = [];
+  for (let i = 0; i < segs.length; i++) {
+    if (usado[i]) continue;
+    let cadena = segs[i].slice();
+    usado[i] = true;
+    for (let guarda = 0; guarda < 2000; guarda++) {
+      const fin = clave(cadena[cadena.length - 1]);
+      const cand = (porExtremo.get(fin) ?? []).find((c) => !usado[c.i]);
+      if (!cand) break;
+      usado[cand.i] = true;
+      const s = segs[cand.i];
+      const unir = clave(s[0]) === fin ? s : s.slice().reverse();
+      cadena = cadena.concat(unir.slice(1));
+    }
+    if (cadena.length >= 3) lazos.push(aPath(cadena, true));
+  }
+  return lazos.join('');
 }
 
 function aPath(puntos: Punto2D[], cerrar = false): string {
@@ -94,6 +138,7 @@ export function construirTrazados(plano: Plano, proy: Proyeccion): Trazados {
   // aparte para marcarla: es la referencia visual más fuerte de Malabo.
   const mar: string[] = [];
   const costa: string[] = [];
+  const costaSegs: Punto2D[][] = [];
   for (const banda of plano.agua) {
     const anillo: Punto2D[] = [];
     for (let i = 0; i < banda.p.length; i += 2) {
@@ -101,8 +146,11 @@ export function construirTrazados(plano: Plano, proy: Proyeccion): Trazados {
     }
     if (anillo.length < 4) continue;
     mar.push(aPath(anillo, true));
-    costa.push(aPath(anillo.slice(0, anillo.length / 2)));
+    const mediaCosta = anillo.slice(0, Math.floor(anillo.length / 2));
+    costa.push(aPath(mediaCosta));
+    costaSegs.push(mediaCosta);
   }
+  const isla = coserLazos(costaSegs);
 
   // El contorno del distrito, un solo anillo cerrado.
   const limite: Punto2D[] = [];
@@ -120,6 +168,7 @@ export function construirTrazados(plano: Plano, proy: Proyeccion): Trazados {
     },
     mar: mar.join(''),
     costa: costa.join(''),
+    isla,
     limite: limite.length >= 3 ? aPath(limite, true) : '',
   };
 }

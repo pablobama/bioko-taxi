@@ -636,12 +636,15 @@ export default function Mapa({
               todo. `vector-effect` mantiene el grosor de las calles al hacer
               zoom, que es lo que evita que se conviertan en manchas. */}
           <g transform={transformacion(camara!, ancho, alto)}>
-            <rect x={-9e4} y={-9e4} width={18e4} height={18e4} fill={tema.tierra} />
-            {/* El «mar» son bandas finas que bordean la costa (efecto de orilla),
-                no un polígono de mar. En claro y con el mapa alejado se ven como
-                picos; por eso en el tema claro van del color de la tierra (se
-                ocultan) y la orilla la marca la línea de costa de abajo. */}
-            <path d={listo!.trazados.mar} fill={tema.mar} />
+            {/* En CLARO: fondo azul (mar entero) + la isla en verde encima,
+                cosida de las costas (evenodd, así las lagunas quedan huecas y
+                azules). En OSCURO: fondo tierra + las bandas de agua de siempre,
+                que sobre el plano oscuro se leen como orilla. */}
+            <rect x={-9e4} y={-9e4} width={18e4} height={18e4}
+              fill={claro ? tema.mar : tema.tierra} />
+            {claro && listo!.trazados.isla !== ''
+              ? <path d={listo!.trazados.isla} fill={tema.tierra} fillRule="evenodd" />
+              : <path d={listo!.trazados.mar} fill={tema.mar} />}
             <path
               d={listo!.trazados.costa}
               fill="none"
