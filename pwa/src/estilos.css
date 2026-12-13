@@ -2946,6 +2946,11 @@ button.importe.elegido-importe {
   grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
   grid-template-rows: auto 1fr;
 }
+/* Sin nada pendiente, la columna izquierda no se pinta: el mapa se lleva todo
+   el ancho, pero el estilo de mando (tiles, KPIs abajo) se mantiene. */
+.mesa.con-columna.sin-tareas {
+  grid-template-columns: minmax(0, 1fr);
+}
 /* El mapa de la consola es CLARO (prop claro del componente): el contenedor va
    a juego, en vez del --tinta oscuro de serie. */
 .mesa-mapa { background: #9CC2E2; }

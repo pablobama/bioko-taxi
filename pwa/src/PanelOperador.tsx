@@ -4563,6 +4563,10 @@ export default function PanelOperador({ modo = 'operador', alVolver }: {
   // ≥1200px: cabe la columna fija «Necesita de ti» (Fase 2) sin aplastar el
   // mapa. Por debajo, la bandeja se consulta por el raíl/hoja, como antes.
   const columnaMando = useAnchoMin(ANCHO_COLUMNA_MANDO) && enConsola;
+  // La columna «Necesita de ti» solo se muestra si HAY algo pendiente: vacía
+  // solo robaba ancho al mapa. Cuando entra algo, reaparece (y avisa). El
+  // estilo de mando (tiles, KPIs abajo) se mantiene igual, con o sin columna.
+  const mostrarIzq = columnaMando && porHacer > 0;
   // LA HOJA (06/10): lo que se consulta —Gente, Registros, Sitios, Ajustes—
   // se abre encima del mapa y se cierra con Esc, que te devuelve al despacho.
   // Cerrada, la consola ES el mapa con lo vivo alrededor: una sola
@@ -5270,7 +5274,7 @@ export default function PanelOperador({ modo = 'operador', alVolver }: {
     const focoEnDique = tarjetaFoco !== null && columnaMando && !dockPlegado;
     return (
       <PermisosOperador.Provider value={valorPermisos}>
-      <main className={columnaMando ? 'mesa con-columna' : 'mesa'}>
+      <main className={columnaMando ? (mostrarIzq ? 'mesa con-columna' : 'mesa con-columna sin-tareas') : 'mesa'}>
         <nav className="mesa-rail">
           <button
             type="button"
@@ -5304,7 +5308,7 @@ export default function PanelOperador({ modo = 'operador', alVolver }: {
             inspirado en el centro de mando. La bandeja de pendientes deja de
             estar escondida en una hoja y está siempre a la vista. En pantallas
             estrechas no se renderiza y se sigue consultando por la hoja. */}
-        {columnaMando && (
+        {mostrarIzq && (
         <aside className="mesa-izq">
           <div className="mesa-izq-cab">
             <h2>Necesita de ti</h2>
