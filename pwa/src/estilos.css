@@ -2702,6 +2702,24 @@ button.importe.elegido-importe {
   font-variant-numeric: tabular-nums;
 }
 
+/* En la consola de escritorio la radio se maneja con ratón, no con el pulgar:
+   el botón encoge para no comerse el mapa. Solo cambia lo que se ve —la caja
+   de arrastre sigue siendo de 84 px (constante LADO)—, así que el botón queda
+   un pelín más metido hacia dentro y la lógica de mover/soltar no se toca. El
+   taxista, en su teléfono, lo conserva grande. */
+.mesa .radio-flotante { width: 64px; height: 64px; }
+.mesa .radio-boton {
+  width: 64px;
+  height: 64px;
+  border-width: 2px;
+}
+.mesa .radio-icono { font-size: 1.5rem; }
+.mesa .radio-asidero {
+  width: 26px;
+  height: 26px;
+  font-size: 0.72rem;
+}
+
 /* El asidero para moverlo. Arriba y pequeño, fuera del camino del pulgar que
    aprieta para hablar: apretar y mover son dos gestos distintos y tienen dos
    sitios distintos, en vez de una adivinanza que se equivoca cuando el coche
