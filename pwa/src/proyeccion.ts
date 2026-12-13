@@ -262,16 +262,14 @@ export const TEMA_MAPA = {
 // el tema oscuro para no recalcular nada. El pasajero y el taxista siguen con
 // TEMA_MAPA.
 export const TEMA_MAPA_CLARO = {
-  tierra: '#E8E5DF',
-  // Mismo color que la tierra: oculta las bandas de agua (que en claro se ven
-  // como picos). La orilla la marca la línea de costa, más fuerte.
-  mar: '#E8E5DF',
-  costa: '#7FA8B6',
-  limite: '#A6ACB2',
+  tierra: '#C6D8B0',
+  mar: '#9CC2E2',
+  costa: '#4E8CBB',
+  limite: '#879177',
   vias: {
-    1: { color: '#AEAAA0', grosor: 6 },
-    2: { color: '#BAB6AC', grosor: 3.6 },
-    3: { color: '#C7C4BB', grosor: 2.2 },
-    4: { color: '#D3D0C8', grosor: 1.2 },
+    1: { color: '#2F2F35', grosor: 6 },
+    2: { color: '#45454C', grosor: 3.6 },
+    3: { color: '#63636C', grosor: 2.2 },
+    4: { color: '#9A9AA3', grosor: 1.2 },
   } as Record<number, { color: string; grosor: number }>,
 };

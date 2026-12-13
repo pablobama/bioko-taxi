@@ -2948,7 +2948,7 @@ button.importe.elegido-importe {
 }
 /* El mapa de la consola es CLARO (prop claro del componente): el contenedor va
    a juego, en vez del --tinta oscuro de serie. */
-.mesa-mapa { background: #E8E5DF; }
+.mesa-mapa { background: #C6D8B0; }
 
 /* Fase 2B: con la columna, los KPIs van ABAJO del mapa (como en un centro de
    mando) en vez de arriba. El dique de «lo vivo» ya hace de panel derecho. */
