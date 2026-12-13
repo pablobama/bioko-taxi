@@ -5248,6 +5248,26 @@ export default function PanelOperador({ modo = 'operador', alVolver }: {
     const tituloHoja = seccion === 'central'
       ? 'Nueva solicitud'
       : SECCIONES.find(([id]) => id === seccion)?.[1] ?? '';
+    // La ficha del taxi/espera seleccionado. Con la columna de mando y el dique
+    // abierto va DENTRO del dique (panel de detalle, estilo centro de mando);
+    // si no (pantalla estrecha o dique plegado), flota sobre el mapa como antes.
+    const tarjetaFoco = foco !== null ? (
+      <TarjetaDelMapa
+        key={`${foco.tipo}-${foco.id}`}
+        foco={foco}
+        taxis={taxisVivos}
+        viajes={viajesVivos}
+        sinOferta={sinOfertaVivas}
+        alCerrar={() => setFoco(null)}
+        alAbrirFicha={(conductorId) => {
+          setEnGente('conductores');
+          setFichaConductor(conductorId);
+          setSeccion('gente');
+          setHojaAbierta(true);
+        }}
+      />
+    ) : null;
+    const focoEnDique = tarjetaFoco !== null && columnaMando && !dockPlegado;
     return (
       <PermisosOperador.Provider value={valorPermisos}>
       <main className={columnaMando ? 'mesa con-columna' : 'mesa'}>
@@ -5765,25 +5785,12 @@ export default function PanelOperador({ modo = 'operador', alVolver }: {
             )}
           </div>
 
-          {foco !== null && (
-            <TarjetaDelMapa
-              key={`${foco.tipo}-${foco.id}`}
-              foco={foco}
-              taxis={taxisVivos}
-              viajes={viajesVivos}
-              sinOferta={sinOfertaVivas}
-              alCerrar={() => setFoco(null)}
-              alAbrirFicha={(conductorId) => {
-                setEnGente('conductores');
-                setFichaConductor(conductorId);
-                setSeccion('gente');
-                setHojaAbierta(true);
-              }}
-            />
-          )}
+          {/* Flota sobre el mapa solo cuando NO va dentro del dique. */}
+          {tarjetaFoco !== null && !focoEnDique && tarjetaFoco}
 
           {!dockPlegado && (
             <aside className="mesa-dock">
+              {focoEnDique && tarjetaFoco}
               {puede('despacho') && (
                 <button
                   type="button" className="principal mesa-llamada"

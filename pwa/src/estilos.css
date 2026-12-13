@@ -2945,6 +2945,77 @@ button.importe.elegido-importe {
    mando) en vez de arriba. El dique de «lo vivo» ya hace de panel derecho. */
 .con-columna .mesa-chips { top: auto; bottom: 14px; }
 
+/* Fase 2B: en modo mando los KPIs se leen como tiles —cifra grande sobre
+   etiqueta—, no como píldoras. El chip de recorrido sigue en fila. */
+.con-columna .mesa-chip:not(.mesa-chip-recorrido) {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  padding: 9px 15px;
+  border-radius: 14px;
+  min-width: 100px;
+}
+.con-columna .mesa-chip:not(.mesa-chip-recorrido) b {
+  font-size: 1.75rem;
+  line-height: 1.1;
+}
+.con-columna .mesa-chip:not(.mesa-chip-recorrido) small {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+/* Ámbar legible sobre el claro (el --ambar-claro de serie es para fondo oscuro). */
+.con-columna .mesa-chip-urgente,
+.con-columna .mesa-chip-urgente b,
+.con-columna .mesa-chip-aviso b {
+  color: #b25e00;
+}
+.con-columna .mesa-chip-urgente {
+  border-color: var(--ambar);
+  background: rgba(255, 176, 32, 0.14);
+}
+
+/* Fase 2B: la ficha del seleccionado DENTRO del dique deja de flotar y se
+   integra como panel de detalle (position relative para anclar su «cerrar»). */
+.mesa-dock .mesa-tarjeta {
+  position: relative;
+  left: auto;
+  bottom: auto;
+  width: auto;
+  max-height: 48%;
+  flex: 0 0 auto;
+  padding: 0 0 12px;
+  border: none;
+  border-bottom: 1px solid var(--borde);
+  border-radius: 0;
+  background: none;
+}
+.mesa-dock .mesa-tarjeta-cerrar {
+  top: 0;
+  right: 0;
+}
+
+/* Fase 1B: en las tarjetas de «Por hacer», la acción principal es un botón
+   OSCURO (como en la referencia), no el ámbar general. Solo dentro de las
+   tarjetas de pendientes; «Nueva solicitud» y demás siguen en ámbar. */
+.mesa .pendiente button.principal {
+  background: #16202B;
+  color: #fff;
+  border-color: #16202B;
+}
+.mesa .pendiente button.principal:disabled {
+  opacity: 0.55;
+}
+
+/* Fase 1B: sombras suaves sobre el tema claro (las de serie son para fondo
+   oscuro y quedaban duras en la consola). */
+.mesa-hoja {
+  box-shadow: 0 12px 34px rgba(22, 32, 43, 0.14);
+}
+.mesa .recorrido-ficha.centrada {
+  box-shadow: 0 18px 50px rgba(22, 32, 43, 0.2);
+}
+
 /* Columna izquierda fija: la bandeja de pendientes, siempre a la vista. */
 .mesa-izq {
   display: flex;
