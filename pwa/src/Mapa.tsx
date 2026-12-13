@@ -101,6 +101,9 @@ export interface PropiedadesMapa {
     lat: number;
     lng: number;
     matricula: string | null;
+    // Número de taxi (el que lleva pintado): es lo que usa la central para
+    // nombrarlo. Se enseña al acercar; si no lo tiene, cae a la matrícula.
+    numeroTaxi?: string | null;
     libre: boolean;
     // Posición vieja: el taxi sigue en servicio pero hace rato que no manda
     // dónde está. Se pinta hueco para no confundir «ahí está» con «ahí estaba».
@@ -400,6 +403,11 @@ export default function Mapa({
     paradas, recorrido, rumboMapa]);
 
   const camara = camaraManual ?? camaraAuto;
+
+  // ¿Se ve de cerca? Cuando el ancho visible baja de 4 km, enseñamos el número
+  // de cada taxi; de lejos (la isla entera) las etiquetas emborronarían el mapa.
+  const numerosVisibles = camara !== null && listo !== null
+    && (ancho / (camara.escala * listo.proy.unidadesPorMetro)) < 4000;
 
   // Qué hay debajo de la cruz. Se avisa por efecto y no durante el dibujado
   // para no cambiar el estado de otro componente mientras React pinta éste.
@@ -999,16 +1007,20 @@ export default function Mapa({
                   stroke={t.atenuado ? (t.libre ? '#ffb020' : '#8a8a94') : '#16161a'}
                   strokeWidth={2}
                 />
-                {t.matricula !== null && (
+                {/* Al acercar: su número (grande, lo que usa la central) o,
+                    si no lo tiene, la matrícula. Ámbar si está libre, oscuro si
+                    lleva a alguien. De lejos no se pinta, para no emborronar. */}
+                {numerosVisibles && (t.numeroTaxi ?? t.matricula) !== null && (
                   <text
-                    x={11} y={4}
-                    fontSize={11}
-                    fill={t.libre ? '#ffb020' : '#8a8a94'}
+                    x={11} y={t.numeroTaxi != null ? 5 : 4}
+                    fontSize={t.numeroTaxi != null ? 14 : 11}
+                    fontWeight={t.numeroTaxi != null ? 700 : 400}
+                    fill={t.libre ? '#ffb020' : '#44454c'}
                     stroke="#16161a"
                     strokeWidth={3}
                     paintOrder="stroke"
                   >
-                    {t.matricula}
+                    {t.numeroTaxi ?? t.matricula}
                   </text>
                 )}
               </g>

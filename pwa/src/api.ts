@@ -542,6 +542,8 @@ export interface EstadisticasOperador {
   conductores: {
     total: number; pendientes: number; verificados: number;
     suspendidos: number; bloqueados: number;
+    // Verificados con la cuota al día (tasa de rodaje anual o recargas).
+    al_dia: number;
   };
   enServicioAhora: number;
   solicitudes: { total: number; completadas: number; sin_taxi: number; ultimas_24h: number };

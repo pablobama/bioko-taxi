@@ -4948,6 +4948,7 @@ export default function PanelOperador({ modo = 'operador', alVolver }: {
       lat: t.lat,
       lng: t.lng,
       matricula: t.matricula,
+      numeroTaxi: t.numero_taxi,
       libre: t.estado === 'DISPONIBLE',
       // Más de dos minutos sin mandar posición: sigue en servicio, pero lo que
       // se ve es dónde estaba, no dónde está. Se pinta hueco.
@@ -5744,6 +5745,23 @@ export default function PanelOperador({ modo = 'operador', alVolver }: {
             >
               <b>{esperando.length}</b><small>esperando taxi</small>
             </button>
+            {/* Tasa de rodaje al día: % de taxis verificados con la cuota
+                vigente (anual del Ayuntamiento o recargas). La métrica del
+                modelo: abre Registros para gestionarla. */}
+            {stats !== null && stats.conductores.verificados > 0 && (() => {
+              const pct = Math.round((stats.conductores.al_dia / stats.conductores.verificados) * 100);
+              const floja = pct < 80;
+              return (
+                <button
+                  type="button"
+                  className={floja ? 'mesa-chip mesa-chip-urgente' : 'mesa-chip'}
+                  onClick={() => abrirHoja('registros')}
+                  title={`${stats.conductores.al_dia} de ${stats.conductores.verificados} taxis con la tasa de rodaje al día`}
+                >
+                  <b>{pct}%</b><small>tasa al día</small>
+                </button>
+              );
+            })()}
             {porHacer > 0 && (
               <button
                 type="button" className="mesa-chip mesa-chip-aviso"
@@ -5810,7 +5828,7 @@ export default function PanelOperador({ modo = 'operador', alVolver }: {
                   📞 Nueva solicitud
                 </button>
               )}
-              <DockVivo viajes={viajesVivos} />
+              <DockVivo viajes={viajesVivos} stats={stats} />
             </aside>
           )}
           <button
@@ -5980,9 +5998,19 @@ const VIVO_SIN_TAXI = ['SOLICITADO', 'EMITIDO'];
 // Ordenada por quién lleva más esperando, y no por lo más reciente, que sería
 // lo natural en un registro: aquí lo urgente es lo viejo. Quien lleva cuatro
 // minutos sin taxi está a punto de colgar e irse andando.
-function DockVivo({ viajes }: { viajes: ViajeVivo[] | null }) {
+function DockVivo({ viajes, stats }: {
+  viajes: ViajeVivo[] | null;
+  stats: EstadisticasOperador | null;
+}) {
   const sinTaxi = (viajes ?? []).filter((v) => VIVO_SIN_TAXI.includes(v.estado));
   const enMarcha = (viajes ?? []).filter((v) => !VIVO_SIN_TAXI.includes(v.estado));
+  // Cuando no hay nada en vivo, el dique no se queda vacío: enseña el pulso del
+  // día (en servicio, tasa al día, carreras, saldo), que es lo útil de un
+  // vistazo mientras no suena el teléfono.
+  const enCalma = viajes !== null && sinTaxi.length === 0 && enMarcha.length === 0;
+  const pctAlDia = stats !== null && stats.conductores.verificados > 0
+    ? Math.round((stats.conductores.al_dia / stats.conductores.verificados) * 100)
+    : null;
 
   return (
     <div className="consola-ahora">
@@ -6019,6 +6047,18 @@ function DockVivo({ viajes }: { viajes: ViajeVivo[] | null }) {
           </span>
         </div>
       ))}
+
+      {enCalma && stats !== null && (
+        <div className="consola-resumen">
+          <h3>El día</h3>
+          <div className="consola-resumen-rej">
+            <div><b>{stats.enServicioAhora}</b><small>en servicio</small></div>
+            <div><b>{pctAlDia === null ? '—' : `${pctAlDia}%`}</b><small>tasa al día</small></div>
+            <div><b>{stats.solicitudes.ultimas_24h}</b><small>carreras 24 h</small></div>
+            <div><b>{stats.saldoTotalMonederosXaf.toLocaleString('es')}</b><small>saldo XAF</small></div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

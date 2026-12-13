@@ -4279,6 +4279,34 @@ button.importe.elegido-importe {
   color: var(--humo);
 }
 
+/* El pulso del día en el dique, cuando no hay nada en vivo: cuatro tiles. */
+.consola-resumen-rej {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 4px;
+}
+.consola-resumen-rej > div {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 10px 12px;
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  background: var(--tarjeta);
+}
+.consola-resumen-rej b {
+  font-size: 1.4rem;
+  line-height: 1.1;
+  color: var(--hueso);
+}
+.consola-resumen-rej small {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--humo);
+}
+
 .consola-fila {
   display: grid;
   grid-template-columns: 64px minmax(0, 1fr);

@@ -1725,7 +1725,12 @@ export function registrarRutasOperador(
               count(*) FILTER (WHERE estado_verificacion = 'pendiente')::int AS pendientes,
               count(*) FILTER (WHERE estado_verificacion = 'verificado')::int AS verificados,
               count(*) FILTER (WHERE estado_verificacion = 'suspendido')::int AS suspendidos,
-              count(*) FILTER (WHERE estado_verificacion = 'bloqueado')::int AS bloqueados
+              count(*) FILTER (WHERE estado_verificacion = 'bloqueado')::int AS bloqueados,
+              -- Al día con su cuota (tasa de rodaje anual del Ayuntamiento o
+              -- recargas semanales): suscrito_hasta vigente. Solo entre los
+              -- verificados, que son los que deben estar al corriente.
+              count(*) FILTER (WHERE estado_verificacion = 'verificado'
+                AND suscrito_hasta IS NOT NULL AND suscrito_hasta >= now())::int AS al_dia
        FROM conductor`,
     );
     const enServicio = await pool.query(
