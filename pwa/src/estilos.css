@@ -3954,6 +3954,30 @@ button.importe.elegido-importe {
   padding-top: 6px;
 }
 
+/* Agrupa los elementos de un bloque (la tarjeta de identidad con su botón de
+   editar, o las líneas de contacto) para que en la rejilla de dos columnas de
+   abajo cuenten como UNA celda y no se desperdiguen. Es un flex vertical
+   normal, así que en el teléfono no cambia nada: los elementos siguen apilados
+   con el mismo hueco que antes. */
+.ficha-bloque {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* En la consola ancha, una pestaña con dos bloques (identidad + cifras, o
+   contacto + cifras) se reparte en dos columnas en vez de quedar en una tira
+   estrecha y alta con medio monitor en blanco. Solo bajo `.consola-trabajo`:
+   en el teléfono (.hoja-completa) la pestaña sigue en una sola columna, que es
+   como se lee con el pulgar. Con solo dos celdas el auto-fit nunca pasa de dos
+   columnas, y cae a una él solo cuando no caben los 320 px de cada una. */
+.consola-trabajo .ficha-carpeta-doble {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
 .ficha-acciones {
   margin-top: 4px;
 }
@@ -4434,6 +4458,15 @@ button.importe.elegido-importe {
   grid-template-columns: minmax(300px, 380px) 1fr;
   gap: 20px;
   align-items: start;
+}
+/* El formulario, metido en su propia tarjeta para que se vea como un bloque
+   aparte y no se confunda con la lista de solicitudes de al lado. Solo en la
+   consola ancha; en el teléfono los dos paneles se apilan y el recuadro sobra. */
+.consola-trabajo .central-doble .central-form {
+  padding: 14px;
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+  background: var(--tarjeta);
 }
 
 /* La lista de bandas de precio son renglones cortos (A → B · precios): en el

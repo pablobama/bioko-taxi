@@ -1618,14 +1618,14 @@ function FichaConductor({
       </div>
 
       {carpeta === 'taxista' && (
-        <div className="ficha-carpeta">
+        <div className={editando === 'taxista' ? 'ficha-carpeta' : 'ficha-carpeta ficha-carpeta-doble'}>
           {editando === 'taxista' ? (
             <>
               <FotoTaxista id={ficha.id} tieneFoto={ficha.tiene_foto} alCambiar={cargar} />
               <EditarDatosTaxista ficha={ficha} alGuardado={trasGuardar} alCancelar={dejarDeEditar} />
             </>
           ) : (
-            <>
+            <div className="ficha-bloque">
               <TarjetaIdentidad
                 foto={<FotoTaxista id={ficha.id} tieneFoto={ficha.tiene_foto} alCambiar={cargar} />}
                 titulo={<>
@@ -1645,7 +1645,7 @@ function FichaConductor({
                   Editar datos
                 </button>
               )}
-            </>
+            </div>
           )}
           <div className="rejilla">
             <Dato valor={`${ficha.saldo_xaf.toLocaleString('es')} XAF`} etiqueta="Saldo del monedero" />
@@ -2091,19 +2091,21 @@ function FichaPasajero({
       </div>
 
       {carpeta === 'pasajero' && (
-        <div className="ficha-carpeta">
-          <p className="nota">
-            {ficha.telefono ?? 'sin teléfono'}{ficha.correo && ` · ${ficha.correo}`}
-            {ficha.edad !== null && ` · ${ficha.edad} años`}
-            {ficha.genero && ` · ${ficha.genero}`}
-          </p>
-          <p className="nota">
-            En la plataforma desde {fecha(ficha.creado_en)}
-            {ficha.es_agente && ' · es agente de campo'}
-          </p>
-          {ficha.bloqueado_en && (
-            <p className="aviso">Bloqueado desde {fecha(ficha.bloqueado_en)} por incidencias repetidas.</p>
-          )}
+        <div className="ficha-carpeta ficha-carpeta-doble">
+          <div className="ficha-bloque">
+            <p className="nota">
+              {ficha.telefono ?? 'sin teléfono'}{ficha.correo && ` · ${ficha.correo}`}
+              {ficha.edad !== null && ` · ${ficha.edad} años`}
+              {ficha.genero && ` · ${ficha.genero}`}
+            </p>
+            <p className="nota">
+              En la plataforma desde {fecha(ficha.creado_en)}
+              {ficha.es_agente && ' · es agente de campo'}
+            </p>
+            {ficha.bloqueado_en && (
+              <p className="aviso">Bloqueado desde {fecha(ficha.bloqueado_en)} por incidencias repetidas.</p>
+            )}
+          </div>
           <div className="rejilla">
             <Dato valor={ficha.viajes.completados} etiqueta="Viajes completados" />
             <Dato valor={ficha.viajes.pedidos} etiqueta="Veces que pidió" />
