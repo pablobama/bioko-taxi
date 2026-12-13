@@ -637,11 +637,11 @@ export default function Mapa({
               zoom, que es lo que evita que se conviertan en manchas. */}
           <g transform={transformacion(camara!, ancho, alto)}>
             <rect x={-9e4} y={-9e4} width={18e4} height={18e4} fill={tema.tierra} />
-            {/* El polígono del mar se auto-cruza en algún punto y con el relleno
-                por defecto (nonzero) dibuja picos; sobre el mar oscuro no se
-                veían, sobre el claro sí. `evenodd` los limpia. Solo en claro,
-                para no tocar el mapa del pasajero/taxista. */}
-            <path d={listo!.trazados.mar} fill={tema.mar} fillRule={claro ? 'evenodd' : undefined} />
+            {/* El «mar» son bandas finas que bordean la costa (efecto de orilla),
+                no un polígono de mar. En claro y con el mapa alejado se ven como
+                picos; por eso en el tema claro van del color de la tierra (se
+                ocultan) y la orilla la marca la línea de costa de abajo. */}
+            <path d={listo!.trazados.mar} fill={tema.mar} />
             <path
               d={listo!.trazados.costa}
               fill="none"

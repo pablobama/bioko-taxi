@@ -263,8 +263,10 @@ export const TEMA_MAPA = {
 // TEMA_MAPA.
 export const TEMA_MAPA_CLARO = {
   tierra: '#E8E5DF',
-  mar: '#C9DCE3',
-  costa: '#8AAEBB',
+  // Mismo color que la tierra: oculta las bandas de agua (que en claro se ven
+  // como picos). La orilla la marca la línea de costa, más fuerte.
+  mar: '#E8E5DF',
+  costa: '#7FA8B6',
   limite: '#A6ACB2',
   vias: {
     1: { color: '#AEAAA0', grosor: 6 },
