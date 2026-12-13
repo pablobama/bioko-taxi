@@ -3112,6 +3112,37 @@ button.importe.elegido-importe {
   line-height: 1;
 }
 
+/* Buscador + clima en la barra de arriba (opción A): a la derecha, dejando
+   hueco para el conmutador de rol (fijo, arriba a la derecha). overflow
+   visible para que el desplegable del buscador no lo recorte el nav. */
+.mesa-rail { overflow: visible; }
+.mesa-rail-busca {
+  margin-left: auto;
+  margin-right: 250px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.mesa-rail-busca .mesa-buscar-taxi {
+  position: relative;
+  width: 240px;
+}
+.mesa-rail-busca .mesa-buscar-taxi input {
+  border: 1px solid var(--borde);
+  border-radius: 9px;
+  padding: 7px 12px;
+  background: #fff;
+  font-size: 0.82rem;
+}
+.mesa-rail-busca .mesa-buscar-resultados {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  margin-top: 0;
+  z-index: 40;
+}
+
 .mesa-rail-activo {
   background: var(--ambar) !important;
   color: #16202B !important;

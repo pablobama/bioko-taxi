@@ -5302,6 +5302,88 @@ export default function PanelOperador({ modo = 'operador', alVolver }: {
               {id === 'ajustes' && hayAlarma && <span className="mesa-globo">⚠</span>}
             </button>
           ))}
+          {/* Buscador de taxis y clima: en la barra de arriba (A), para no
+              tapar el mapa y aprovechar el hueco libre del menú. */}
+          <div className="mesa-rail-busca">
+              {/* El tiempo de Malabo, también en el despacho de ordenador: a la
+                  central le vale saber si llueve (dispara carreras) o aprieta
+                  el calor. */}
+              <FranjaTiempo t={tRadio} variante="linea" />
+              {/* Buscar un taxi por matrícula desde el despacho: se va
+                  filtrando la flota viva al escribir, y al elegir uno se abre
+                  su tarjeta con los datos. */}
+              <div className="mesa-buscar-taxi">
+                <input
+                  type="search" value={busquedaTaxi}
+                  placeholder="Buscar un taxi por matrícula…"
+                  onChange={(e) => setBusquedaTaxi(e.target.value)}
+                />
+                {busquedaTaxi.trim() !== '' && (() => {
+                  const q = busquedaTaxi.trim().toLowerCase();
+                  // En servicio ahora: instantáneo, de la flota viva.
+                  const vivos = (taxisVivos ?? []).filter((t) => (
+                    (t.matricula ?? '').toLowerCase().includes(q)
+                    || (t.numero_taxi ?? '').toLowerCase().includes(q)
+                    || t.nombre.toLowerCase().includes(q)
+                  )).slice(0, 6);
+                  const idsVivos = new Set(vivos.map((t) => t.conductor_id));
+                  // Del registro: los que NO están en servicio ahora. Al elegir
+                  // uno se pinta su recorrido, que es lo que se viene a ver de un
+                  // taxi que no está en el plano.
+                  const registro = registroTaxis
+                    .filter((c) => !idsVivos.has(c.id))
+                    .slice(0, 6);
+                  return (
+                    <div className="mesa-buscar-resultados">
+                      {vivos.length === 0 && registro.length === 0 && (
+                        <p className="nota">Ningún taxi con esa matrícula, ni en servicio ni en el registro.</p>
+                      )}
+                      {vivos.length > 0 && (
+                        <p className="mesa-buscar-grupo">En servicio</p>
+                      )}
+                      {vivos.map((t) => (
+                        <button
+                          key={`vivo-${t.conductor_id}`} type="button" className="mesa-buscar-fila"
+                          onClick={() => { setFoco({ tipo: 'taxi', id: t.conductor_id }); setBusquedaTaxi(''); }}
+                        >
+                          <span className="mesa-buscar-mat">
+                            {t.numero_taxi !== null && <b>{t.numero_taxi}</b>}
+                            {t.matricula ?? 'sin matrícula'}
+                          </span>
+                          <small>
+                            {t.nombre} · {t.estado === 'DISPONIBLE' ? 'libre' : 'con pasajero'}
+                            {t.zona !== null && ` · ${t.zona}`}
+                          </small>
+                        </button>
+                      ))}
+                      {registro.length > 0 && (
+                        <p className="mesa-buscar-grupo">En el registro · toca para ver su recorrido</p>
+                      )}
+                      {registro.map((c) => (
+                        <button
+                          key={`reg-${c.id}`} type="button" className="mesa-buscar-fila"
+                          onClick={() => {
+                            void verRecorridoConductor(c.id, { periodo: 'dia' }, {
+                              nombre: c.nombre, matricula: c.matricula, numero: c.numero_taxi,
+                            });
+                            setBusquedaTaxi('');
+                          }}
+                        >
+                          <span className="mesa-buscar-mat">
+                            {c.numero_taxi !== null && <b>{c.numero_taxi}</b>}
+                            {c.matricula ?? 'sin matrícula'}
+                          </span>
+                          <small>
+                            {c.nombre}
+                            {c.marca !== null && ` · ${c.marca}`}
+                          </small>
+                        </button>
+                      ))}
+                    </div>
+                  );
+                })()}
+              </div>
+          </div>
         </nav>
 
         {/* Fase 2 (12/12): «Necesita de ti» como columna FIJA a la izquierda,
@@ -5407,85 +5489,6 @@ export default function PanelOperador({ modo = 'operador', alVolver }: {
                 recorrido (cuando se está mirando uno). Juntos en un contenedor
                 para que nunca se pisen. */}
             <div className="mesa-superpuesto">
-              {/* El tiempo de Malabo, también en el despacho de ordenador: a la
-                  central le vale saber si llueve (dispara carreras) o aprieta
-                  el calor. */}
-              <FranjaTiempo t={tRadio} variante="linea" />
-              {/* Buscar un taxi por matrícula desde el despacho: se va
-                  filtrando la flota viva al escribir, y al elegir uno se abre
-                  su tarjeta con los datos. */}
-              <div className="mesa-buscar-taxi">
-                <input
-                  type="search" value={busquedaTaxi}
-                  placeholder="Buscar un taxi por matrícula…"
-                  onChange={(e) => setBusquedaTaxi(e.target.value)}
-                />
-                {busquedaTaxi.trim() !== '' && (() => {
-                  const q = busquedaTaxi.trim().toLowerCase();
-                  // En servicio ahora: instantáneo, de la flota viva.
-                  const vivos = (taxisVivos ?? []).filter((t) => (
-                    (t.matricula ?? '').toLowerCase().includes(q)
-                    || (t.numero_taxi ?? '').toLowerCase().includes(q)
-                    || t.nombre.toLowerCase().includes(q)
-                  )).slice(0, 6);
-                  const idsVivos = new Set(vivos.map((t) => t.conductor_id));
-                  // Del registro: los que NO están en servicio ahora. Al elegir
-                  // uno se pinta su recorrido, que es lo que se viene a ver de un
-                  // taxi que no está en el plano.
-                  const registro = registroTaxis
-                    .filter((c) => !idsVivos.has(c.id))
-                    .slice(0, 6);
-                  return (
-                    <div className="mesa-buscar-resultados">
-                      {vivos.length === 0 && registro.length === 0 && (
-                        <p className="nota">Ningún taxi con esa matrícula, ni en servicio ni en el registro.</p>
-                      )}
-                      {vivos.length > 0 && (
-                        <p className="mesa-buscar-grupo">En servicio</p>
-                      )}
-                      {vivos.map((t) => (
-                        <button
-                          key={`vivo-${t.conductor_id}`} type="button" className="mesa-buscar-fila"
-                          onClick={() => { setFoco({ tipo: 'taxi', id: t.conductor_id }); setBusquedaTaxi(''); }}
-                        >
-                          <span className="mesa-buscar-mat">
-                            {t.numero_taxi !== null && <b>{t.numero_taxi}</b>}
-                            {t.matricula ?? 'sin matrícula'}
-                          </span>
-                          <small>
-                            {t.nombre} · {t.estado === 'DISPONIBLE' ? 'libre' : 'con pasajero'}
-                            {t.zona !== null && ` · ${t.zona}`}
-                          </small>
-                        </button>
-                      ))}
-                      {registro.length > 0 && (
-                        <p className="mesa-buscar-grupo">En el registro · toca para ver su recorrido</p>
-                      )}
-                      {registro.map((c) => (
-                        <button
-                          key={`reg-${c.id}`} type="button" className="mesa-buscar-fila"
-                          onClick={() => {
-                            void verRecorridoConductor(c.id, { periodo: 'dia' }, {
-                              nombre: c.nombre, matricula: c.matricula, numero: c.numero_taxi,
-                            });
-                            setBusquedaTaxi('');
-                          }}
-                        >
-                          <span className="mesa-buscar-mat">
-                            {c.numero_taxi !== null && <b>{c.numero_taxi}</b>}
-                            {c.matricula ?? 'sin matrícula'}
-                          </span>
-                          <small>
-                            {c.nombre}
-                            {c.marca !== null && ` · ${c.marca}`}
-                          </small>
-                        </button>
-                      ))}
-                    </div>
-                  );
-                })()}
-              </div>
-
               {/* Los controles del recorrido, agrupados con sus cifras en el
                   panel de la izquierda (antes saturaban la barra de arriba):
                   de quién es, el periodo, el rango a medida, reproducir y
