@@ -5360,12 +5360,14 @@ export default function PanelOperador({ modo = 'operador', alVolver }: {
                   },
                 }}
                 recorrido={viajeEnMapa.tramos.length > 0 ? viajeEnMapa.tramos : undefined}
+                claro
               />
             ) : (
             <Mapa
               puntos={[]}
               taxis={taxisEnMapa}
               encuadre="flota"
+              claro
               ciudad={ciudad}
               esperas={[
                 // Las apagadas primero: lo que se pinta después queda ENCIMA,

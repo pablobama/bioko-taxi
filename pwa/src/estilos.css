@@ -2929,18 +2929,27 @@ button.importe.elegido-importe {
   --vidrio: rgba(255, 255, 255, 0.92);
   --vidrio-2: rgba(255, 255, 255, 0.97);
 
+  /* El menú va ARRIBA (barra superior) para aprovechar el ancho: fila 1 el
+     raíl a todo lo ancho, fila 2 el contenido. Antes era un raíl lateral que
+     comía 76px y hacía la consola estrecha, con aire «de móvil». */
   display: grid;
-  grid-template-columns: 76px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
   height: 100dvh;
   background: var(--carbon);
   color: var(--hueso);
 }
 /* Fase 2: con sitio de sobra (≥1200px, lo decide el JS) entra la columna
-   «Necesita de ti» entre el raíl y la escena. Por debajo se queda en dos
-   columnas y la bandeja se consulta por el raíl/hoja, como antes. */
+   «Necesita de ti» a la izquierda del mapa. Por debajo se queda a una columna
+   y la bandeja se consulta por el raíl/hoja, como antes. */
 .mesa.con-columna {
-  grid-template-columns: 76px minmax(300px, 360px) minmax(0, 1fr);
+  grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
 }
+/* El mapa de la consola es CLARO (prop claro del componente): el contenedor va
+   a juego, en vez del --tinta oscuro de serie. */
+.mesa-mapa { background: #E8E5DF; }
+
 /* Fase 2B: con la columna, los KPIs van ABAJO del mapa (como en un centro de
    mando) en vez de arriba. El dique de «lo vivo» ya hace de panel derecho. */
 .con-columna .mesa-chips { top: auto; bottom: 14px; }
@@ -3061,34 +3070,40 @@ button.importe.elegido-importe {
 /* El raíl: seis sitios a los que ir, en vertical y con dibujo. Fino porque no
    compite con nada: todo lo demás es mapa. */
 .mesa-rail {
+  grid-column: 1 / -1;   /* barra superior: cruza todas las columnas */
   display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 10px 7px;
-  border-right: 1px solid var(--borde);
-  overflow-y: auto;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 14px;
+  border-bottom: 1px solid var(--borde);
+  background: var(--tarjeta);
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 
 .mesa-rail button {
   position: relative;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-  gap: 4px;
-  padding: 10px 2px 8px;
+  gap: 7px;
+  padding: 8px 13px;
   border: none;
-  border-radius: 11px;
+  border-radius: 10px;
   background: none;
   color: var(--humo);
   font-family: inherit;
-  font-size: 0.6rem;
-  letter-spacing: 0.02em;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
   cursor: pointer;
 }
 
 .mesa-rail button i {
   font-style: normal;
-  font-size: 1.3rem;
+  font-size: 1.15rem;
   line-height: 1;
 }
 
@@ -3100,12 +3115,11 @@ button.importe.elegido-importe {
 /* El contador de «Por hacer», pegado al icono. Es EL número del panel: si hay
    algo aquí, hay alguien esperando una decisión. */
 .mesa-globo {
-  position: absolute;
-  top: 2px;
-  right: 8px;
+  /* En la barra superior horizontal va EN LÍNEA tras la etiqueta, no flotando
+     en una esquina (que pisaría el texto). */
   background: var(--ambar);
   color: #1c1c21;
-  font-size: 0.62rem;
+  font-size: 0.66rem;
   font-weight: 700;
   padding: 1px 6px;
   border-radius: 99px;
@@ -3135,8 +3149,8 @@ button.importe.elegido-importe {
   inset: auto 360px 14px 0;
   margin: 0;
   text-align: center;
-  /* Va DIRECTO sobre el plano oscuro, no sobre una tarjeta clara: texto claro. */
-  color: rgba(255, 255, 255, 0.78);
+  /* Va DIRECTO sobre el plano, ahora CLARO: texto oscuro para que se lea. */
+  color: rgba(22, 32, 43, 0.7);
   font-size: 0.86rem;
   pointer-events: none;
 }

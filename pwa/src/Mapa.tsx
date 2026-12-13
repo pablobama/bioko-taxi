@@ -21,7 +21,7 @@ import type { PuntoMapa } from './api';
 import { estiloCategoria } from './categorias';
 import {
   aPantalla, construirTrazados, crearProyeccion, encuadrar, transformacion,
-  TEMA_MAPA, type Camara, type Plano, type Proyeccion, type Punto2D, type Trazados,
+  TEMA_MAPA, TEMA_MAPA_CLARO, type Camara, type Plano, type Proyeccion, type Punto2D, type Trazados,
 } from './proyeccion';
 import Cara from './Cara';
 import Coche from './Coche';
@@ -153,6 +153,10 @@ export interface PropiedadesMapa {
   // hora del paso que se ha tocado, con su pico apuntando al sitio exacto.
   nota?: { lat: number; lng: number; titulo: string; sub?: string } | null;
   alCerrarNota?: () => void;
+  // Tierra/mar/vías en tonos CLAROS, para la consola de operador (tema centro
+  // de mando). El pasajero y el taxista lo dejan en false: mapa oscuro de
+  // siempre. Solo cambia el suelo del plano; los marcadores van igual.
+  claro?: boolean;
 }
 
 // El plano se prepara una sola vez para toda la vida de la aplicación: son
@@ -189,8 +193,9 @@ export default function Mapa({
   buscando, encuadre = 'persona', paradas, recorrido,
   origenEnVivo = false, etiquetasExtremos = null,
   maxPasadas = 1, rumbo = null, rumboCoche = null, yo = null, alCalcularRuta,
-  alTocarRecorrido, animacion = null, nota = null, alCerrarNota,
+  alTocarRecorrido, animacion = null, nota = null, alCerrarNota, claro = false,
 }: PropiedadesMapa) {
+  const tema = claro ? TEMA_MAPA_CLARO : TEMA_MAPA;
   const contenedor = useRef<HTMLDivElement>(null);
   const [caja, setCaja] = useState({ ancho: 0, alto: 0 });
   const [listo, setListo] = useState<PlanoListo | null>(planoCompartido);
@@ -631,12 +636,12 @@ export default function Mapa({
               todo. `vector-effect` mantiene el grosor de las calles al hacer
               zoom, que es lo que evita que se conviertan en manchas. */}
           <g transform={transformacion(camara!, ancho, alto)}>
-            <rect x={-9e4} y={-9e4} width={18e4} height={18e4} fill={TEMA_MAPA.tierra} />
-            <path d={listo!.trazados.mar} fill={TEMA_MAPA.mar} />
+            <rect x={-9e4} y={-9e4} width={18e4} height={18e4} fill={tema.tierra} />
+            <path d={listo!.trazados.mar} fill={tema.mar} />
             <path
               d={listo!.trazados.costa}
               fill="none"
-              stroke={TEMA_MAPA.costa}
+              stroke={tema.costa}
               strokeWidth={1.5}
               vectorEffect="non-scaling-stroke"
             />
@@ -645,8 +650,8 @@ export default function Mapa({
                 key={clase}
                 d={listo!.trazados.porClase[clase]}
                 fill="none"
-                stroke={TEMA_MAPA.vias[clase].color}
-                strokeWidth={TEMA_MAPA.vias[clase].grosor}
+                stroke={tema.vias[clase].color}
+                strokeWidth={tema.vias[clase].grosor}
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 vectorEffect="non-scaling-stroke"
@@ -659,7 +664,7 @@ export default function Mapa({
               <path
                 d={listo!.trazados.limite}
                 fill="none"
-                stroke={TEMA_MAPA.limite}
+                stroke={tema.limite}
                 strokeWidth={1.4}
                 strokeDasharray="5 4"
                 strokeLinejoin="round"

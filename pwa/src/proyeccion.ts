@@ -256,3 +256,20 @@ export const TEMA_MAPA = {
     4: { color: '#212129', grosor: 1.2 },
   } as Record<number, { color: string; grosor: number }>,
 };
+
+// Variante CLARA para la consola de operador (tema centro de mando): tierra
+// crema, mar azul suave y calles en gris sobre la tierra. Mismos grosores que
+// el tema oscuro para no recalcular nada. El pasajero y el taxista siguen con
+// TEMA_MAPA.
+export const TEMA_MAPA_CLARO = {
+  tierra: '#E8E5DF',
+  mar: '#C9DCE3',
+  costa: '#92B2BE',
+  limite: '#A6ACB2',
+  vias: {
+    1: { color: '#C2BFB6', grosor: 6 },
+    2: { color: '#CCC9C0', grosor: 3.6 },
+    3: { color: '#D6D3CA', grosor: 2.2 },
+    4: { color: '#DFDCD4', grosor: 1.2 },
+  } as Record<number, { color: string; grosor: number }>,
+};
