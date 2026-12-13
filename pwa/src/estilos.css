@@ -3009,6 +3009,14 @@ button.importe.elegido-importe {
   right: 0;
 }
 
+/* La ficha del taxi del recorrido, dentro del dique: ocupa el ancho del panel
+   (ya no es una tarjeta flotante de 300px). La versión «centrada» no se toca. */
+.mesa-dock .recorrido-ficha:not(.centrada) {
+  width: auto;
+  max-width: none;
+  margin-bottom: 8px;
+}
+
 /* Fase 1B: en las tarjetas de «Por hacer», la acción principal es un botón
    OSCURO (como en la referencia), no el ámbar general. Solo dentro de las
    tarjetas de pendientes; «Nueva solicitud» y demás siguen en ámbar. */

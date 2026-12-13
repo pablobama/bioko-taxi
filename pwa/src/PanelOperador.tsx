@@ -5272,6 +5272,102 @@ export default function PanelOperador({ modo = 'operador', alVolver }: {
       />
     ) : null;
     const focoEnDique = tarjetaFoco !== null && columnaMando && !dockPlegado;
+    // La ficha del taxi (foto, coche, dueno) del recorrido abierto. Se
+    // renderiza en el dique con la columna de mando, o flotando en estrecho.
+    const fichaDelTaxi = recorridoMapa !== null ? (
+<div className={fichaCentrada ? 'recorrido-ficha centrada' : 'recorrido-ficha'}>
+                  <div className="recorrido-ficha-barra">
+                    <span className="recorrido-ficha-titulo">Ficha del taxi</span>
+                    <div className="recorrido-ficha-acciones">
+                      <button
+                        type="button" className="recorrido-ficha-icono"
+                        aria-label={fichaCentrada ? 'Llevar la ficha a un lado' : 'Centrar la ficha'}
+                        title={fichaCentrada ? 'A un lado' : 'Centrar'}
+                        onClick={() => { setFichaCentrada((v) => !v); setFichaExpandida(true); }}
+                      >
+                        {fichaCentrada ? '⤡' : '⤢'}
+                      </button>
+                      <button
+                        type="button" className="recorrido-ficha-icono"
+                        aria-label={fichaExpandida ? 'Plegar la ficha' : 'Desplegar la ficha'}
+                        aria-expanded={fichaExpandida}
+                        onClick={() => setFichaExpandida((v) => !v)}
+                      >
+                        {fichaExpandida ? '▴' : '▾'}
+                      </button>
+                    </div>
+                  </div>
+                  {fichaExpandida && (fichaRecorrido === null ? (
+                    <small className="recorrido-ficha-cargando">Cargando ficha…</small>
+                  ) : (
+                    <div className="recorrido-ficha-cuerpo">
+                      <div className="recorrido-ficha-persona">
+                        {fotoRecorrido !== null
+                          ? <img src={fotoRecorrido} alt="" className="recorrido-ficha-foto" />
+                          : <span className="recorrido-ficha-foto recorrido-ficha-foto-vacia">🙂</span>}
+                        <div className="recorrido-ficha-datos">
+                          <button
+                            type="button" className="recorrido-ficha-nombre"
+                            onClick={() => {
+                              setEnGente('conductores');
+                              setFichaConductor(recorridoMapa.conductorId);
+                              setSeccion('gente');
+                              setHojaAbierta(true);
+                            }}
+                          >
+                            {fichaRecorrido.nombre}{fichaRecorrido.apellido ? ` ${fichaRecorrido.apellido}` : ''}
+                            <small>ver ficha completa →</small>
+                          </button>
+                          <div className="recorrido-ficha-chips">
+                            {fichaRecorrido.numero_taxi !== null && (
+                              <span className="recorrido-ficha-chip">nº {fichaRecorrido.numero_taxi}</span>
+                            )}
+                            <span className="recorrido-ficha-chip">
+                              {ETIQUETA_ESTADO[fichaRecorrido.estado_verificacion] ?? fichaRecorrido.estado_verificacion}
+                            </span>
+                            <span className="recorrido-ficha-chip">{fichaRecorrido.saldo_xaf.toLocaleString('es-ES')} XAF</span>
+                          </div>
+                          <small className="recorrido-ficha-tel">
+                            {fichaRecorrido.telefono}
+                            {fichaRecorrido.dip !== null && ` · DIP ${fichaRecorrido.dip}`}
+                          </small>
+                        </div>
+                      </div>
+                      <div className="recorrido-ficha-seccion">
+                        <span className="recorrido-ficha-etq">Coche</span>
+                        <span>{[
+                          fichaRecorrido.matricula,
+                          fichaRecorrido.marca,
+                          fichaRecorrido.color,
+                          fichaRecorrido.carroceria,
+                          fichaRecorrido.plazas !== null ? `${fichaRecorrido.plazas} plazas` : null,
+                          fichaRecorrido.aire_acondicionado ? 'A/A' : null,
+                          fichaRecorrido.seguro ? 'seguro' : null,
+                        ].filter(Boolean).join(' · ') || 'sin coche'}</span>
+                      </div>
+                      {fichaRecorrido.vin !== null && fichaRecorrido.vin !== '' && (
+                        <div className="recorrido-ficha-seccion">
+                          <span className="recorrido-ficha-etq">VIN</span>
+                          <span>{fichaRecorrido.vin}</span>
+                        </div>
+                      )}
+                      {fichaRecorrido.propietario !== null
+                        && fichaRecorrido.propietario.dip !== fichaRecorrido.dip && (
+                        <div className="recorrido-ficha-persona recorrido-ficha-dueno">
+                          {fotoDuenoRecorrido !== null
+                            ? <img src={fotoDuenoRecorrido} alt="" className="recorrido-ficha-foto" />
+                            : <span className="recorrido-ficha-foto recorrido-ficha-foto-vacia">🙂</span>}
+                          <div className="recorrido-ficha-datos">
+                            <span className="recorrido-ficha-etq">Dueño</span>
+                            <b>{fichaRecorrido.propietario.nombre} {fichaRecorrido.propietario.apellido}</b>
+                            <small>{fichaRecorrido.propietario.telefono} · DIP {fichaRecorrido.propietario.dip}</small>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+    ) : null;
     return (
       <PermisosOperador.Provider value={valorPermisos}>
       <main className={columnaMando ? (mostrarIzq ? 'mesa con-columna' : 'mesa con-columna sin-tareas') : 'mesa'}>
@@ -5625,104 +5721,9 @@ export default function PanelOperador({ modo = 'operador', alVolver }: {
                 </div>
               )}
 
-              {/* La ficha del conductor, su coche y el dueño. Dos botones: uno
-                  pliega, otro la CENTRA en primer plano para leerla a gusto o la
-                  devuelve a su lado. El dueño solo aparece si es OTRA persona
-                  —si conduce su propio coche, su ficha es la de arriba—. */}
-              {recorridoMapa !== null && (
-                <div className={fichaCentrada ? 'recorrido-ficha centrada' : 'recorrido-ficha'}>
-                  <div className="recorrido-ficha-barra">
-                    <span className="recorrido-ficha-titulo">Ficha del taxi</span>
-                    <div className="recorrido-ficha-acciones">
-                      <button
-                        type="button" className="recorrido-ficha-icono"
-                        aria-label={fichaCentrada ? 'Llevar la ficha a un lado' : 'Centrar la ficha'}
-                        title={fichaCentrada ? 'A un lado' : 'Centrar'}
-                        onClick={() => { setFichaCentrada((v) => !v); setFichaExpandida(true); }}
-                      >
-                        {fichaCentrada ? '⤡' : '⤢'}
-                      </button>
-                      <button
-                        type="button" className="recorrido-ficha-icono"
-                        aria-label={fichaExpandida ? 'Plegar la ficha' : 'Desplegar la ficha'}
-                        aria-expanded={fichaExpandida}
-                        onClick={() => setFichaExpandida((v) => !v)}
-                      >
-                        {fichaExpandida ? '▴' : '▾'}
-                      </button>
-                    </div>
-                  </div>
-                  {fichaExpandida && (fichaRecorrido === null ? (
-                    <small className="recorrido-ficha-cargando">Cargando ficha…</small>
-                  ) : (
-                    <div className="recorrido-ficha-cuerpo">
-                      <div className="recorrido-ficha-persona">
-                        {fotoRecorrido !== null
-                          ? <img src={fotoRecorrido} alt="" className="recorrido-ficha-foto" />
-                          : <span className="recorrido-ficha-foto recorrido-ficha-foto-vacia">🙂</span>}
-                        <div className="recorrido-ficha-datos">
-                          <button
-                            type="button" className="recorrido-ficha-nombre"
-                            onClick={() => {
-                              setEnGente('conductores');
-                              setFichaConductor(recorridoMapa.conductorId);
-                              setSeccion('gente');
-                              setHojaAbierta(true);
-                            }}
-                          >
-                            {fichaRecorrido.nombre}{fichaRecorrido.apellido ? ` ${fichaRecorrido.apellido}` : ''}
-                            <small>ver ficha completa →</small>
-                          </button>
-                          <div className="recorrido-ficha-chips">
-                            {fichaRecorrido.numero_taxi !== null && (
-                              <span className="recorrido-ficha-chip">nº {fichaRecorrido.numero_taxi}</span>
-                            )}
-                            <span className="recorrido-ficha-chip">
-                              {ETIQUETA_ESTADO[fichaRecorrido.estado_verificacion] ?? fichaRecorrido.estado_verificacion}
-                            </span>
-                            <span className="recorrido-ficha-chip">{fichaRecorrido.saldo_xaf.toLocaleString('es-ES')} XAF</span>
-                          </div>
-                          <small className="recorrido-ficha-tel">
-                            {fichaRecorrido.telefono}
-                            {fichaRecorrido.dip !== null && ` · DIP ${fichaRecorrido.dip}`}
-                          </small>
-                        </div>
-                      </div>
-                      <div className="recorrido-ficha-seccion">
-                        <span className="recorrido-ficha-etq">Coche</span>
-                        <span>{[
-                          fichaRecorrido.matricula,
-                          fichaRecorrido.marca,
-                          fichaRecorrido.color,
-                          fichaRecorrido.carroceria,
-                          fichaRecorrido.plazas !== null ? `${fichaRecorrido.plazas} plazas` : null,
-                          fichaRecorrido.aire_acondicionado ? 'A/A' : null,
-                          fichaRecorrido.seguro ? 'seguro' : null,
-                        ].filter(Boolean).join(' · ') || 'sin coche'}</span>
-                      </div>
-                      {fichaRecorrido.vin !== null && fichaRecorrido.vin !== '' && (
-                        <div className="recorrido-ficha-seccion">
-                          <span className="recorrido-ficha-etq">VIN</span>
-                          <span>{fichaRecorrido.vin}</span>
-                        </div>
-                      )}
-                      {fichaRecorrido.propietario !== null
-                        && fichaRecorrido.propietario.dip !== fichaRecorrido.dip && (
-                        <div className="recorrido-ficha-persona recorrido-ficha-dueno">
-                          {fotoDuenoRecorrido !== null
-                            ? <img src={fotoDuenoRecorrido} alt="" className="recorrido-ficha-foto" />
-                            : <span className="recorrido-ficha-foto recorrido-ficha-foto-vacia">🙂</span>}
-                          <div className="recorrido-ficha-datos">
-                            <span className="recorrido-ficha-etq">Dueño</span>
-                            <b>{fichaRecorrido.propietario.nombre} {fichaRecorrido.propietario.apellido}</b>
-                            <small>{fichaRecorrido.propietario.telefono} · DIP {fichaRecorrido.propietario.dip}</small>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
+{/* La ficha del taxi: en el dique derecho con la columna de mando;
+                  aqui (flotando) solo en pantalla estrecha. */}
+              {(!columnaMando || dockPlegado) && fichaDelTaxi}
             </div>
           </div>
 
@@ -5800,6 +5801,7 @@ export default function PanelOperador({ modo = 'operador', alVolver }: {
           {!dockPlegado && (
             <aside className="mesa-dock">
               {focoEnDique && tarjetaFoco}
+              {columnaMando && fichaDelTaxi}
               {puede('despacho') && (
                 <button
                   type="button" className="principal mesa-llamada"
