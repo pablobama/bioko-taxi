@@ -637,7 +637,11 @@ export default function Mapa({
               zoom, que es lo que evita que se conviertan en manchas. */}
           <g transform={transformacion(camara!, ancho, alto)}>
             <rect x={-9e4} y={-9e4} width={18e4} height={18e4} fill={tema.tierra} />
-            <path d={listo!.trazados.mar} fill={tema.mar} />
+            {/* El polígono del mar se auto-cruza en algún punto y con el relleno
+                por defecto (nonzero) dibuja picos; sobre el mar oscuro no se
+                veían, sobre el claro sí. `evenodd` los limpia. Solo en claro,
+                para no tocar el mapa del pasajero/taxista. */}
+            <path d={listo!.trazados.mar} fill={tema.mar} fillRule={claro ? 'evenodd' : undefined} />
             <path
               d={listo!.trazados.costa}
               fill="none"

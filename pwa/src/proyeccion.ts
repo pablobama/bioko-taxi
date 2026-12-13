@@ -264,12 +264,12 @@ export const TEMA_MAPA = {
 export const TEMA_MAPA_CLARO = {
   tierra: '#E8E5DF',
   mar: '#C9DCE3',
-  costa: '#92B2BE',
+  costa: '#8AAEBB',
   limite: '#A6ACB2',
   vias: {
-    1: { color: '#C2BFB6', grosor: 6 },
-    2: { color: '#CCC9C0', grosor: 3.6 },
-    3: { color: '#D6D3CA', grosor: 2.2 },
-    4: { color: '#DFDCD4', grosor: 1.2 },
+    1: { color: '#AEAAA0', grosor: 6 },
+    2: { color: '#BAB6AC', grosor: 3.6 },
+    3: { color: '#C7C4BB', grosor: 2.2 },
+    4: { color: '#D3D0C8', grosor: 1.2 },
   } as Record<number, { color: string; grosor: number }>,
 };
