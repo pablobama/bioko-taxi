@@ -3210,6 +3210,13 @@ button.importe.elegido-importe {
   flex-wrap: wrap;
   gap: 8px;
   z-index: 12;
+  /* El contenedor es una caja ancha y casi vacía: si captura los clics, tapa
+     lo que tiene debajo (abajo, el botón «−» del zoom). Que solo reciban clics
+     los propios tiles; el hueco entre ellos deja pasar al mapa. */
+  pointer-events: none;
+}
+.mesa-chip {
+  pointer-events: auto;
 }
 
 .mesa-chips-anchas {
