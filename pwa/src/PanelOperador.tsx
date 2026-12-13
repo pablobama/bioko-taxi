@@ -392,39 +392,48 @@ function Central() {
 
   const listo = telefono.trim().length >= 6 && origen !== null && destino !== null;
   return (
-    <>
-      <p className="nota">
-        Para quien llama por teléfono sin tener la aplicación. El teléfono es al
-        que el taxista llamará al llegar.
-      </p>
-      <input
-        type="tel"
-        value={telefono}
-        placeholder="Teléfono de quien llama"
-        onChange={(e) => setTelefono(e.target.value)}
-      />
-      <SelectorReferencia etiqueta="¿De dónde sale?" valor={origen} alElegir={setOrigen} />
-      <SelectorReferencia etiqueta="¿A dónde va?" valor={destino} alElegir={setDestino} />
-      {error && <p className="aviso">{error}</p>}
-      {resultado && <p className="nota">{resultado}</p>}
-      <button type="button" className="principal" disabled={!listo || ocupado} onClick={pedir}>
-        Pedir taxi en su nombre
-      </button>
+    // Dos paneles en el ordenador: a la izquierda se dicta la llamada, a la
+    // derecha se ve cómo van las solicitudes en vivo (ahí sale la matrícula al
+    // asignarse). En el teléfono los dos paneles se apilan.
+    <div className="central-doble">
+      <div className="central-form">
+        <p className="nota">
+          Para quien llama por teléfono sin tener la aplicación. El teléfono es al
+          que el taxista llamará al llegar.
+        </p>
+        <input
+          type="tel"
+          value={telefono}
+          placeholder="Teléfono de quien llama"
+          onChange={(e) => setTelefono(e.target.value)}
+        />
+        <SelectorReferencia etiqueta="¿De dónde sale?" valor={origen} alElegir={setOrigen} />
+        <SelectorReferencia etiqueta="¿A dónde va?" valor={destino} alElegir={setDestino} />
+        {error && <p className="aviso">{error}</p>}
+        {resultado && <p className="nota">{resultado}</p>}
+        <button type="button" className="principal" disabled={!listo || ocupado} onClick={pedir}>
+          Pedir taxi en su nombre
+        </button>
+      </div>
 
-      <p className="nota">Últimas solicitudes de la central</p>
-      {lista?.length === 0 && <p className="nota">Ninguna todavía.</p>}
-      {lista?.map((s) => (
-        <div className="oferta" key={s.id}>
-          <div className="oferta-ruta">{s.origen} → {s.destino}</div>
-          <div className="nota">{fecha(s.creada_en)} · {s.telefono_cliente}</div>
-          <div className="nota">
-            Estado: <strong>{ETIQUETA_VIAJE[s.estado] ?? s.estado}</strong>
-            {s.conductor && ` · ${s.conductor}`}
-            {s.matricula && ` · matrícula ${s.matricula}`}
-          </div>
+      <div className="central-lista">
+        <p className="nota">Últimas solicitudes de la central</p>
+        {lista?.length === 0 && <p className="nota">Ninguna todavía.</p>}
+        <div className="rejilla-tarjetas">
+          {lista?.map((s) => (
+            <div className="oferta" key={s.id}>
+              <div className="oferta-ruta">{s.origen} → {s.destino}</div>
+              <div className="nota">{fecha(s.creada_en)} · {s.telefono_cliente}</div>
+              <div className="nota">
+                Estado: <strong>{ETIQUETA_VIAJE[s.estado] ?? s.estado}</strong>
+                {s.conductor && ` · ${s.conductor}`}
+                {s.matricula && ` · matrícula ${s.matricula}`}
+              </div>
+            </div>
+          ))}
         </div>
-      ))}
-    </>
+      </div>
+    </div>
   );
 }
 
@@ -2520,8 +2529,9 @@ function Lugares() {
 
       <Buscador alBuscar={setBusqueda} placeholder="Buscar sitio por nombre o alias…" />
       {referencias?.length === 0 && <p className="nota">Nada que encaje con esa búsqueda.</p>}
+      <div className="rejilla-tarjetas">
       {referencias?.map((r) => (
-        <div className="oferta" key={r.id}>
+        <div className={abierta === r.id ? 'oferta oferta-abierta' : 'oferta'} key={r.id}>
           <button
             type="button" className="oferta-boton-titulo"
             onClick={() => setAbierta(abierta === r.id ? null : r.id)}
@@ -2545,6 +2555,7 @@ function Lugares() {
           )}
         </div>
       ))}
+      </div>
     </>
   );
 }
@@ -2622,7 +2633,7 @@ function Bandas({ zonas }: { zonas: ZonaOperador[] }) {
       </div>
       {bandas?.length === 0 && <p className="nota">Ninguna banda definida todavía: los taxistas ven «sin precio orientativo».</p>}
       {bandas && bandas.length > 0 && (
-        <ul className="ruta">
+        <ul className="ruta bandas-lista">
           {bandas.map((b) => (
             <li key={b.id}>
               {b.zona_origen} → {b.zona_destino} · {Number(b.p25).toLocaleString('es')} / {Number(b.p50).toLocaleString('es')} / {Number(b.p75).toLocaleString('es')} XAF
@@ -2695,9 +2706,11 @@ function Ajustes() {
             Cambian el comportamiento al momento, sin desplegar: tiempos de
             oleada, tarifas, umbrales de alarma… Tócalos sabiendo lo que haces.
           </p>
-          {parametros?.map((p) => (
-            <FilaParametro key={p.clave} parametro={p} alGuardado={cargarParametros} />
-          ))}
+          <div className="rejilla-tarjetas">
+            {parametros?.map((p) => (
+              <FilaParametro key={p.clave} parametro={p} alGuardado={cargarParametros} />
+            ))}
+          </div>
         </>
       )}
 
@@ -2826,18 +2839,20 @@ function Zonas() {
             Sin situar ({pendientes.length}). Ninguna fuente sabía dónde están, así
             que para el reparto todavía no existen: hay que ir y pulsar allí.
           </p>
-          {pendientes.map((z) => (
-            <div className="oferta oferta-alarma" key={z.id}>
-              <div className="oferta-ruta">{z.nombre}</div>
-              <button
-                type="button" className="principal"
-                disabled={ocupada !== null}
-                onClick={() => situar(z)}
-              >
-                {ocupada === z.id ? 'Cogiendo GPS…' : 'Estoy aquí'}
-              </button>
-            </div>
-          ))}
+          <div className="rejilla-tarjetas">
+            {pendientes.map((z) => (
+              <div className="oferta oferta-alarma" key={z.id}>
+                <div className="oferta-ruta">{z.nombre}</div>
+                <button
+                  type="button" className="principal"
+                  disabled={ocupada !== null}
+                  onClick={() => situar(z)}
+                >
+                  {ocupada === z.id ? 'Cogiendo GPS…' : 'Estoy aquí'}
+                </button>
+              </div>
+            ))}
+          </div>
         </>
       )}
 
@@ -2852,7 +2867,7 @@ function Zonas() {
         return (
           <div key={urbano}>
             <p className="nota"><strong>{urbano}</strong> ({barrios.length})</p>
-            <div style={{ marginLeft: 12 }}>
+            <div className="rejilla-tarjetas" style={{ marginLeft: 12 }}>
               {barrios.map((z) => (
                 <FichaZona key={z.id} zona={z} ocupada={ocupada} alSituar={situar} />
               ))}
@@ -2876,7 +2891,7 @@ function Zonas() {
             return (
               <div key={clave ?? 'sin-distrito'}>
                 <p className="nota"><strong>{etiqueta}</strong> ({delDistrito.length})</p>
-                <div style={{ marginLeft: 12 }}>
+                <div className="rejilla-tarjetas" style={{ marginLeft: 12 }}>
                   {delDistrito.map((z) => (
                     <FichaZona key={z.id} zona={z} ocupada={ocupada} alSituar={situar} />
                   ))}
@@ -3021,42 +3036,46 @@ function Barrios() {
             Sin situar ({barrios.filter((z) => z.sin_situar).length}). Hay
             que ir y pulsar allí para que tengan coordenadas.
           </p>
-          {barrios.filter((z) => z.sin_situar).map((z) => (
-            <div className="oferta oferta-alarma" key={z.id}>
-              <div className="oferta-ruta">{z.nombre}</div>
-              <div className="nota">{nombrePadre(z.zona_padre_id!)}</div>
-              <button
-                type="button" className="principal"
-                disabled={ocupada !== null}
-                onClick={() => situar(z)}
-              >
-                {ocupada === z.id ? 'Cogiendo GPS…' : 'Estoy aquí'}
-              </button>
-            </div>
-          ))}
+          <div className="rejilla-tarjetas">
+            {barrios.filter((z) => z.sin_situar).map((z) => (
+              <div className="oferta oferta-alarma" key={z.id}>
+                <div className="oferta-ruta">{z.nombre}</div>
+                <div className="nota">{nombrePadre(z.zona_padre_id!)}</div>
+                <button
+                  type="button" className="principal"
+                  disabled={ocupada !== null}
+                  onClick={() => situar(z)}
+                >
+                  {ocupada === z.id ? 'Cogiendo GPS…' : 'Estoy aquí'}
+                </button>
+              </div>
+            ))}
+          </div>
         </>
       )}
 
       <p className="nota">Situados ({barrios.filter((z) => !z.sin_situar).length})</p>
-      {barrios.filter((z) => !z.sin_situar).map((z) => (
-        <div className="oferta" key={z.id}>
-          <div className="oferta-ruta">{z.nombre}</div>
-          <div className="nota">
-            {nombrePadre(z.zona_padre_id!)} · {z.lat?.toFixed(5)}, {z.lng?.toFixed(5)}
-            {' · '}{z.referencias} sitio{z.referencias === 1 ? '' : 's'}
-            {z.precision_m === null
-              ? ' · precisión desconocida'
-              : ` · ±${Math.round(z.precision_m)} m`}
+      <div className="rejilla-tarjetas">
+        {barrios.filter((z) => !z.sin_situar).map((z) => (
+          <div className="oferta" key={z.id}>
+            <div className="oferta-ruta">{z.nombre}</div>
+            <div className="nota">
+              {nombrePadre(z.zona_padre_id!)} · {z.lat?.toFixed(5)}, {z.lng?.toFixed(5)}
+              {' · '}{z.referencias} sitio{z.referencias === 1 ? '' : 's'}
+              {z.precision_m === null
+                ? ' · precisión desconocida'
+                : ` · ±${Math.round(z.precision_m)} m`}
+            </div>
+            <button
+              type="button" className="secundario"
+              disabled={ocupada !== null}
+              onClick={() => situar(z)}
+            >
+              {ocupada === z.id ? 'Cogiendo GPS…' : 'Corregir: estoy aquí'}
+            </button>
           </div>
-          <button
-            type="button" className="secundario"
-            disabled={ocupada !== null}
-            onClick={() => situar(z)}
-          >
-            {ocupada === z.id ? 'Cogiendo GPS…' : 'Corregir: estoy aquí'}
-          </button>
-        </div>
-      ))}
+        ))}
+      </div>
     </>
   );
 }
@@ -4231,6 +4250,7 @@ function Bandeja({
   const visibles = pendientes.slice(0, 100);
   return (
     <>
+      <div className="rejilla-tarjetas">
       {visibles.map((p) => (
         <div
           key={`${p.clase}-${p.clase === 'incidencia' ? p.incidencia.id : p.clase === 'pago' ? p.recarga.id : p.conductor.id}`}
@@ -4262,6 +4282,7 @@ function Bandeja({
           )}
         </div>
       ))}
+      </div>
       {pendientes.length > visibles.length && (
         <p className="nota">
           Y {pendientes.length - visibles.length} más, esperando detrás de

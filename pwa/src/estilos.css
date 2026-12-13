@@ -4375,6 +4375,60 @@ button.importe.elegido-importe {
   gap: 10px;
 }
 
+/* Listas de tarjetas (barrios, lugares, pendientes, parámetros…) repartidas en
+   columnas en el ordenador: una sola columna de tarjetas anchas desaprovecha
+   el monitor y obliga a bajar. Solo en la consola; en el teléfono (.hoja-
+   completa) las tarjetas siguen apiladas, que es como se leen bien con el
+   pulgar. El minmax cae a una columna en pantallas estrechas por sí solo. */
+.consola-trabajo .rejilla-tarjetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+/* Dentro de la rejilla, las tarjetas no llevan su margen suelto: manda el gap. */
+.consola-trabajo .rejilla-tarjetas > * {
+  margin: 0;
+}
+/* Una tarjeta con su editor desplegado ocupa la fila entera: editar en una
+   columna de 280 px es incómodo. */
+.consola-trabajo .rejilla-tarjetas > .oferta-abierta {
+  grid-column: 1 / -1;
+}
+
+/* Central: en el teléfono los dos paneles (formulario / solicitudes en vivo)
+   se apilan; en el ordenador van lado a lado, el formulario fijo a la
+   izquierda y la lista aprovechando el resto. */
+.central-doble {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.central-form,
+.central-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.consola-trabajo .central-doble {
+  display: grid;
+  grid-template-columns: minmax(300px, 380px) 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+/* La lista de bandas de precio son renglones cortos (A → B · precios): en el
+   ordenador fluyen en varias columnas en vez de una tira larga que obliga a
+   bajar. Cada renglón entero, sin partirse entre columnas. */
+.consola-trabajo .bandas-lista {
+  column-width: 260px;
+  column-gap: 24px;
+}
+.consola-trabajo .bandas-lista > li {
+  break-inside: avoid;
+}
+
 /* ============================================================ tablas del panel */
 /* Los tres registros del operador (03/10): quién tocó qué, las carreras y las
  * salidas de un taxista.
