@@ -3912,6 +3912,25 @@ button.importe.elegido-importe {
   color: var(--tinta);
 }
 
+/* Buscador y filtro de estado en una fila: el buscador crece, el
+   desplegable se queda a su ancho a la derecha. */
+.fila-buscar-filtro {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0;
+}
+
+.fila-buscar-filtro input[type="search"] {
+  flex: 1 1 auto;
+  margin: 0;
+}
+
+.fila-buscar-filtro .filtro-estado {
+  flex: none;
+  margin: 0;
+}
+
 /* El número de flota (084), como pastilla delante del nombre: es el nombre
    corto del coche, el que se dicta por radio. */
 /* Los títulos de sección dentro del alta de un taxista (migración 087):

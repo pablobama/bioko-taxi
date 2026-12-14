@@ -3246,19 +3246,23 @@ function Viajes({ alVerEnMapa, alVerFichaConductor, alVerFichaPasajero }: {
 
   return (
     <>
-      <Buscador alBuscar={setBusqueda} />
-      {/* El estado se elige en un desplegable: trece filtros en fila ocupaban
-          demasiado, y solo hace falta mientras se miran las carreras. */}
-      <label className="filtro-estado">
-        <span>Ver</span>
-        <select value={estado} onChange={(e) => setEstado(e.target.value)}>
-          {ESTADOS_VIAJE.map((e) => (
-            <option key={e} value={e}>
-              {e === 'todos' ? 'Todos' : e.toLowerCase().replace(/_/g, ' ')}
-            </option>
-          ))}
-        </select>
-      </label>
+      {/* Buscador y filtro de estado en la misma fila: el buscador crece y el
+          desplegable se queda a su ancho a la derecha. El estado en
+          desplegable (trece filtros en fila ocupaban demasiado) y solo hace
+          falta mientras se miran las carreras. */}
+      <div className="fila-buscar-filtro">
+        <Buscador alBuscar={setBusqueda} />
+        <label className="filtro-estado">
+          <span>Ver</span>
+          <select value={estado} onChange={(e) => setEstado(e.target.value)}>
+            {ESTADOS_VIAJE.map((e) => (
+              <option key={e} value={e}>
+                {e === 'todos' ? 'Todos' : e.toLowerCase().replace(/_/g, ' ')}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
       {error && <p className="aviso">{error}</p>}
       {alVerEnMapa !== undefined && viajes !== null && viajes.length > 0 && (
         <p className="nota">Pulsa una carrera para verla en el mapa; «detalles» para el teléfono y el precio.</p>
