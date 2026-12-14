@@ -2531,33 +2531,37 @@ function Lugares() {
 
       <Buscador alBuscar={setBusqueda} placeholder="Buscar sitio por nombre o alias…" />
       {referencias?.length === 0 && <p className="nota">Nada que encaje con esa búsqueda.</p>}
-      <div className="rejilla-tarjetas">
-      {referencias?.map((r) => (
-        <div className={abierta === r.id ? 'oferta oferta-abierta' : 'oferta'} key={r.id}>
-          <button
-            type="button" className="oferta-boton-titulo"
-            onClick={() => setAbierta(abierta === r.id ? null : r.id)}
-          >
-            <span className="oferta-ruta">
-              {r.nombre}{!r.activa && ' · DESACTIVADO'}
-            </span>
-            <span className="nota">
-              {r.zona} · {r.categoria} · {r.usos} uso{r.usos === 1 ? '' : 's'}
-              {/* Con qué confianza está puesto (migración 038). Sin
-                  precisión el sitio se tecleó a mano o vino del importador,
-                  y conviene pasar por allí a confirmarlo. */}
-              {r.precision_m === null
-                ? ' · ⚠ sin verificar sobre el terreno'
-                : ` · ±${Math.round(r.precision_m)} m`}
-              {r.alias.length > 0 && ` · alias: ${r.alias.join(', ')}`}
-            </span>
-          </button>
-          {abierta === r.id && (
-            <EditorReferencia referencia={r} zonas={zonas} alGuardado={cargar} />
-          )}
-        </div>
-      ))}
-      </div>
+      {referencias !== null && referencias.length > 0 && (
+        <Tabla cabeceras={['Sitio', 'Zona', 'Categoría', 'Usos', 'Precisión', 'Alias']}>
+          {referencias.map((r) => (
+            <Fragment key={r.id}>
+              {/* Una fila por sitio; al pulsarla se abre debajo el editor, a
+                  ancho completo. La precisión desconocida se marca, que es el
+                  sitio que hay que ir a confirmar sobre el terreno. */}
+              <tr
+                className="tabla-desplegable"
+                onClick={() => setAbierta(abierta === r.id ? null : r.id)}
+              >
+                <td className="tabla-clave">{r.nombre}{!r.activa && ' · DESACTIVADO'}</td>
+                <td>{r.zona}</td>
+                <td className="tabla-tenue">{r.categoria}</td>
+                <td>{r.usos}</td>
+                <td className={r.precision_m === null ? 'aviso' : 'tabla-tenue'}>
+                  {r.precision_m === null ? '⚠ sin verificar' : `±${Math.round(r.precision_m)} m`}
+                </td>
+                <td className="tabla-tenue">{r.alias.length > 0 ? r.alias.join(', ') : '—'}</td>
+              </tr>
+              {abierta === r.id && (
+                <tr>
+                  <td colSpan={6}>
+                    <EditorReferencia referencia={r} zonas={zonas} alGuardado={cargar} />
+                  </td>
+                </tr>
+              )}
+            </Fragment>
+          ))}
+        </Tabla>
+      )}
     </>
   );
 }
@@ -2841,20 +2845,22 @@ function Zonas() {
             Sin situar ({pendientes.length}). Ninguna fuente sabía dónde están, así
             que para el reparto todavía no existen: hay que ir y pulsar allí.
           </p>
-          <div className="rejilla-tarjetas">
+          <Tabla cabeceras={['Barrio sin situar', '']}>
             {pendientes.map((z) => (
-              <div className="oferta oferta-alarma" key={z.id}>
-                <div className="oferta-ruta">{z.nombre}</div>
-                <button
-                  type="button" className="principal"
-                  disabled={ocupada !== null}
-                  onClick={() => situar(z)}
-                >
-                  {ocupada === z.id ? 'Cogiendo GPS…' : 'Estoy aquí'}
-                </button>
-              </div>
+              <tr key={z.id}>
+                <td className="tabla-clave">{z.nombre}</td>
+                <td>
+                  <button
+                    type="button" className="principal"
+                    disabled={ocupada !== null}
+                    onClick={() => situar(z)}
+                  >
+                    {ocupada === z.id ? 'Cogiendo GPS…' : 'Estoy aquí'}
+                  </button>
+                </td>
+              </tr>
             ))}
-          </div>
+          </Tabla>
         </>
       )}
 
@@ -2869,11 +2875,11 @@ function Zonas() {
         return (
           <div key={urbano}>
             <p className="nota"><strong>{urbano}</strong> ({barrios.length})</p>
-            <div className="rejilla-tarjetas" style={{ marginLeft: 12 }}>
+            <Tabla cabeceras={['Barrio', 'Coordenadas', 'Vecinas', 'Sitios', 'Precisión', '']}>
               {barrios.map((z) => (
-                <FichaZona key={z.id} zona={z} ocupada={ocupada} alSituar={situar} />
+                <FilaZona key={z.id} zona={z} ocupada={ocupada} alSituar={situar} />
               ))}
-            </div>
+            </Tabla>
           </div>
         );
       })}
@@ -2893,11 +2899,11 @@ function Zonas() {
             return (
               <div key={clave ?? 'sin-distrito'}>
                 <p className="nota"><strong>{etiqueta}</strong> ({delDistrito.length})</p>
-                <div className="rejilla-tarjetas" style={{ marginLeft: 12 }}>
+                <Tabla cabeceras={['Barrio', 'Coordenadas', 'Vecinas', 'Sitios', 'Precisión', '']}>
                   {delDistrito.map((z) => (
-                    <FichaZona key={z.id} zona={z} ocupada={ocupada} alSituar={situar} />
+                    <FilaZona key={z.id} zona={z} ocupada={ocupada} alSituar={situar} />
                   ))}
-                </div>
+                </Tabla>
               </div>
             );
           })}
@@ -2907,30 +2913,36 @@ function Zonas() {
   );
 }
 
-function FichaZona({ zona, ocupada, alSituar }: {
+function FilaZona({ zona, ocupada, alSituar }: {
   zona: ZonaOperador;
   ocupada: number | 'nueva' | null;
   alSituar: (z: ZonaOperador) => void;
 }) {
   return (
-    <div className="oferta">
-      <div className="oferta-ruta">{zona.nombre}</div>
-      <div className="nota">
-        {zona.lat?.toFixed(5)}, {zona.lng?.toFixed(5)} · {zona.vecinas} vecina{zona.vecinas === 1 ? '' : 's'}
-        {' · '}{zona.referencias} sitio{zona.referencias === 1 ? '' : 's'}
-        {zona.precision_m === null
-          ? ' · precisión desconocida'
-          : ` · ±${Math.round(zona.precision_m)} m`}
-        {zona.vecinas === 0 && ' · ⚠ aislado del reparto'}
-      </div>
-      <button
-        type="button" className="secundario"
-        disabled={ocupada !== null}
-        onClick={() => alSituar(zona)}
-      >
-        {ocupada === zona.id ? 'Cogiendo GPS…' : 'Corregir: estoy aquí'}
-      </button>
-    </div>
+    <tr>
+      <td className="tabla-clave">{zona.nombre}</td>
+      <td className="tabla-tenue">
+        {zona.lat != null && zona.lng != null
+          ? `${zona.lat.toFixed(5)}, ${zona.lng.toFixed(5)}`
+          : '—'}
+      </td>
+      <td className={zona.vecinas === 0 ? 'aviso' : undefined}>
+        {zona.vecinas}{zona.vecinas === 0 ? ' ⚠' : ''}
+      </td>
+      <td>{zona.referencias}</td>
+      <td className="tabla-tenue">
+        {zona.precision_m === null ? '—' : `±${Math.round(zona.precision_m)} m`}
+      </td>
+      <td>
+        <button
+          type="button" className="secundario"
+          disabled={ocupada !== null}
+          onClick={() => alSituar(zona)}
+        >
+          {ocupada === zona.id ? 'GPS…' : 'Corregir'}
+        </button>
+      </td>
+    </tr>
   );
 }
 
@@ -3038,46 +3050,51 @@ function Barrios() {
             Sin situar ({barrios.filter((z) => z.sin_situar).length}). Hay
             que ir y pulsar allí para que tengan coordenadas.
           </p>
-          <div className="rejilla-tarjetas">
+          <Tabla cabeceras={['Barrio / calle', 'Distrito urbano', '']}>
             {barrios.filter((z) => z.sin_situar).map((z) => (
-              <div className="oferta oferta-alarma" key={z.id}>
-                <div className="oferta-ruta">{z.nombre}</div>
-                <div className="nota">{nombrePadre(z.zona_padre_id!)}</div>
-                <button
-                  type="button" className="principal"
-                  disabled={ocupada !== null}
-                  onClick={() => situar(z)}
-                >
-                  {ocupada === z.id ? 'Cogiendo GPS…' : 'Estoy aquí'}
-                </button>
-              </div>
+              <tr key={z.id}>
+                <td className="tabla-clave">{z.nombre}</td>
+                <td className="tabla-tenue">{nombrePadre(z.zona_padre_id!)}</td>
+                <td>
+                  <button
+                    type="button" className="principal"
+                    disabled={ocupada !== null}
+                    onClick={() => situar(z)}
+                  >
+                    {ocupada === z.id ? 'Cogiendo GPS…' : 'Estoy aquí'}
+                  </button>
+                </td>
+              </tr>
             ))}
-          </div>
+          </Tabla>
         </>
       )}
 
       <p className="nota">Situados ({barrios.filter((z) => !z.sin_situar).length})</p>
-      <div className="rejilla-tarjetas">
+      <Tabla cabeceras={['Barrio / calle', 'Distrito urbano', 'Coordenadas', 'Sitios', 'Precisión', '']}>
         {barrios.filter((z) => !z.sin_situar).map((z) => (
-          <div className="oferta" key={z.id}>
-            <div className="oferta-ruta">{z.nombre}</div>
-            <div className="nota">
-              {nombrePadre(z.zona_padre_id!)} · {z.lat?.toFixed(5)}, {z.lng?.toFixed(5)}
-              {' · '}{z.referencias} sitio{z.referencias === 1 ? '' : 's'}
-              {z.precision_m === null
-                ? ' · precisión desconocida'
-                : ` · ±${Math.round(z.precision_m)} m`}
-            </div>
-            <button
-              type="button" className="secundario"
-              disabled={ocupada !== null}
-              onClick={() => situar(z)}
-            >
-              {ocupada === z.id ? 'Cogiendo GPS…' : 'Corregir: estoy aquí'}
-            </button>
-          </div>
+          <tr key={z.id}>
+            <td className="tabla-clave">{z.nombre}</td>
+            <td className="tabla-tenue">{nombrePadre(z.zona_padre_id!)}</td>
+            <td className="tabla-tenue">
+              {z.lat != null && z.lng != null ? `${z.lat.toFixed(5)}, ${z.lng.toFixed(5)}` : '—'}
+            </td>
+            <td>{z.referencias}</td>
+            <td className="tabla-tenue">
+              {z.precision_m === null ? '—' : `±${Math.round(z.precision_m)} m`}
+            </td>
+            <td>
+              <button
+                type="button" className="secundario"
+                disabled={ocupada !== null}
+                onClick={() => situar(z)}
+              >
+                {ocupada === z.id ? 'GPS…' : 'Corregir'}
+              </button>
+            </td>
+          </tr>
         ))}
-      </div>
+      </Tabla>
     </>
   );
 }
@@ -3230,17 +3247,18 @@ function Viajes({ alVerEnMapa, alVerFichaConductor, alVerFichaPasajero }: {
   return (
     <>
       <Buscador alBuscar={setBusqueda} />
-      <div className="selector-idioma">
-        {ESTADOS_VIAJE.map((e) => (
-          <button
-            key={e} type="button"
-            className={e === estado ? 'idioma-activo' : undefined}
-            onClick={() => setEstado(e)}
-          >
-            {e === 'todos' ? 'Todos' : e.toLowerCase().replace(/_/g, ' ')}
-          </button>
-        ))}
-      </div>
+      {/* El estado se elige en un desplegable: trece filtros en fila ocupaban
+          demasiado, y solo hace falta mientras se miran las carreras. */}
+      <label className="filtro-estado">
+        <span>Ver</span>
+        <select value={estado} onChange={(e) => setEstado(e.target.value)}>
+          {ESTADOS_VIAJE.map((e) => (
+            <option key={e} value={e}>
+              {e === 'todos' ? 'Todos' : e.toLowerCase().replace(/_/g, ' ')}
+            </option>
+          ))}
+        </select>
+      </label>
       {error && <p className="aviso">{error}</p>}
       {alVerEnMapa !== undefined && viajes !== null && viajes.length > 0 && (
         <p className="nota">Pulsa una carrera para verla en el mapa; «detalles» para el teléfono y el precio.</p>
@@ -3646,26 +3664,33 @@ function FichaPropietario({ id, alVolver, alVerFichaConductor }: {
 
 function Registros({
   alVerViaje, alVerFichaConductor, alVerFichaPasajero, alVerFichaPropietario,
+  tipo, alCambiarTipo, mostrarSelector = true,
 }: {
   alVerViaje?: (viaje: ViajeOperador) => void;
   alVerFichaConductor?: (id: number) => void;
   alVerFichaPasajero?: (dispositivoId: number) => void;
   alVerFichaPropietario?: (id: number) => void;
+  // El tipo se controla desde fuera (PanelOperador): en la consola sus
+  // pestañas van en la fila del título, no aquí.
+  tipo: (typeof TIPOS_REGISTRO)[number][0];
+  alCambiarTipo: (t: (typeof TIPOS_REGISTRO)[number][0]) => void;
+  mostrarSelector?: boolean;
 }) {
-  const [tipo, setTipo] = useState<(typeof TIPOS_REGISTRO)[number][0]>('carreras');
   return (
     <>
-      <div className="selector-idioma">
-        {TIPOS_REGISTRO.map(([id, etiqueta]) => (
-          <button
-            key={id} type="button"
-            className={id === tipo ? 'idioma-activo' : undefined}
-            onClick={() => setTipo(id)}
-          >
-            {etiqueta}
-          </button>
-        ))}
-      </div>
+      {mostrarSelector && (
+        <div className="selector-idioma">
+          {TIPOS_REGISTRO.map(([id, etiqueta]) => (
+            <button
+              key={id} type="button"
+              className={id === tipo ? 'idioma-activo' : undefined}
+              onClick={() => alCambiarTipo(id)}
+            >
+              {etiqueta}
+            </button>
+          ))}
+        </div>
+      )}
       {tipo === 'carreras' && (
         <Viajes
           alVerEnMapa={alVerViaje}
@@ -4400,6 +4425,9 @@ export default function PanelOperador({ modo = 'operador', alVolver }: {
   // de en qué se quedó mirando otro día.
   const [altas, setAltas] = useState<ConductorOperador[] | null>(null);
   const [enSitios, setEnSitios] = useState<'zonas' | 'barrios' | 'lugares'>('zonas');
+  // Qué registro se está mirando. Vive aquí (y no dentro de <Registros>) para
+  // poder sacar sus pestañas a la fila del título en la consola de escritorio.
+  const [registroTipo, setRegistroTipo] = useState<(typeof TIPOS_REGISTRO)[number][0]>('carreras');
   const [stats, setStats] = useState<EstadisticasOperador | null>(null);
   const [salud, setSalud] = useState<SaludOperador | null>(null);
   const [error, setError] = useState('');
@@ -5210,6 +5238,9 @@ export default function PanelOperador({ modo = 'operador', alVolver }: {
             )
             : (
               <Registros
+                tipo={registroTipo}
+                alCambiarTipo={setRegistroTipo}
+                mostrarSelector={!enConsola}
                 alVerViaje={enConsola ? verViajeEnMapa : undefined}
                 alVerFichaConductor={abrirFichaConductor}
                 alVerFichaPasajero={abrirFichaPasajero}
@@ -5885,6 +5916,21 @@ export default function PanelOperador({ modo = 'operador', alVolver }: {
             <div className={dockPlegado ? 'mesa-hoja mesa-hoja-ancha' : 'mesa-hoja'}>
               <header className="mesa-hoja-cabecera">
                 <h2>{tituloHoja}</h2>
+                {/* En Registros, las pestañas (Carreras, Vehículos…) van en
+                    esta misma fila del título, no sobre el contenido. */}
+                {seccion === 'registros' && fichaPropietario === null && (
+                  <div className="selector-idioma selector-cabecera">
+                    {TIPOS_REGISTRO.map(([id, etiqueta]) => (
+                      <button
+                        key={id} type="button"
+                        className={id === registroTipo ? 'idioma-activo' : undefined}
+                        onClick={() => setRegistroTipo(id)}
+                      >
+                        {etiqueta}
+                      </button>
+                    ))}
+                  </div>
+                )}
                 <button type="button" className="mesa-cerrar" onClick={() => setHojaAbierta(false)}>
                   Cerrar ✕ <small>Esc</small>
                 </button>

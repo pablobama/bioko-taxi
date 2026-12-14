@@ -3874,6 +3874,44 @@ button.importe.elegido-importe {
   opacity: 0.7;
 }
 
+/* Las pestañas de Registros (Carreras, Vehículos…) viven en la fila del
+   título, no sobre el contenido. Planas y centradas, para que no parezcan
+   una segunda barra bajo la cabecera. */
+.selector-cabecera {
+  flex: 1 1 auto;
+  justify-content: center;
+  margin: 0 14px;
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+.selector-cabecera button {
+  font-size: 0.8rem;
+  padding: 5px 9px;
+}
+
+/* El filtro de estado de las carreras: una etiqueta y un desplegable en
+   línea, en vez de trece botones en fila. Solo se ve estando en Carreras. */
+.filtro-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+  font-size: 0.82rem;
+  color: var(--humo);
+}
+
+.filtro-estado select {
+  font-family: inherit;
+  font-size: 0.85rem;
+  padding: 6px 10px;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  background: var(--tarjeta);
+  color: var(--tinta);
+}
+
 /* El número de flota (084), como pastilla delante del nombre: es el nombre
    corto del coche, el que se dicta por radio. */
 /* Los títulos de sección dentro del alta de un taxista (migración 087):
